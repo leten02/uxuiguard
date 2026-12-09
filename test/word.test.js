@@ -7,14 +7,18 @@ import {checkKoreanText,compareKoreanEdit,classifyRegister} from '../src/word.js
 
 const cli=(...args)=>spawnSync(process.execPath,[path.join(root,'src/cli.js'),...args],{encoding:'utf8'});
 
-test('detects ~하는 명사 modifier patterns and suggests 명사+명사 while ignoring natural adjectives',()=>{
- const sample='저장하는 버튼을 눌러 관리하는 화면으로 이동합니다. 안내하는 문구와 평가하는 기준을 확인합니다. 원하는 화면과 해당하는 항목은 유지합니다.';
+test('detects ~하는 / ~드리는 명사 modifier patterns and suggests 명사+명사 while ignoring natural adjectives',()=>{
+ const sample='저장하는 버튼을 눌러 관리하는 화면으로 이동합니다. 안내하는 문구와 평가하는 기준을 확인합니다. 추가로 제안드리는 사항과 공유드리는 자료입니다. 원하는 화면과 해당하는 항목은 유지합니다.';
  const res=checkKoreanText(sample);
  const mods=res.issues.filter(i=>i.category==='verb-noun-modifier');
- assert.deepEqual(mods.map(m=>m.match),['저장하는 버튼','관리하는 화면','안내하는 문구','평가하는 기준']);
+ assert.deepEqual(mods.map(m=>m.match),['저장하는 버튼','관리하는 화면','안내하는 문구','평가하는 기준','제안드리는 사항','공유드리는 자료']);
  assert.match(mods[0].suggestion,/저장 버튼/);
  assert.match(mods[1].suggestion,/관리 화면/);
+ assert.match(mods[4].suggestion,/제안 사항/);
  assert.equal(mods.some(m=>m.match.includes('원하는')||m.match.includes('해당하는')),false);
+ const mailEdit=compareKoreanEdit('추가로 제안드리는 사항','추가 제안 사항');
+ assert.equal(mailEdit.verdict,'ok');
+ assert.equal(mailEdit.qualityDelta.afterIssues,0);
 });
 
 test('detects translationese, double passive, nominalization, ai-cliche, and register mix',()=>{
