@@ -1,0 +1,62 @@
+{
+  "name": "uxuiguard",
+  "version": "1.0.0",
+  "description": "UXUIGuard — Evidence-first UX/UI Design Lead subagents, DESIGN.md scanner, AI UI slop detector, Korean UX writing rules (design-word), and 100% offline stdio MCP server for Claude Code and Codex.",
+  "type": "module",
+  "license": "MIT",
+  "author": {
+    "name": "leten02",
+    "url": "https://github.com/leten02"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/leten02/uxuiguard.git"
+  },
+  "homepage": "https://github.com/leten02/uxuiguard#readme",
+  "bugs": {
+    "url": "https://github.com/leten02/uxuiguard/issues"
+  },
+  "keywords": [
+    "uxuiguard",
+    "claude-code",
+    "codex",
+    "agent-skills",
+    "subagents",
+    "mcp",
+    "design-md",
+    "ux-design",
+    "ui-review",
+    "accessibility",
+    "korean-writing",
+    "ux-writing",
+    "microcopy"
+  ],
+  "bin": {
+    "uxuiguard": "src/cli.js",
+    "design-lead": "src/cli.js"
+  },
+  "files": [
+    ".claude-plugin",
+    ".mcp.json",
+    "LICENSE",
+    "README.md",
+    "README.ko.md",
+    "src",
+    "agents",
+    "skills",
+    "knowledge",
+    "evidence",
+    "docs/PATTERNS.md",
+    "docs/SAMPLE-REVIEW.md",
+    "docs/STRUCTURE.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test",
+    "validate": "node src/cli.js validate",
+    "start": "node src/cli.js",
+    "export": "python3 scripts/export.py"
+  }
+}

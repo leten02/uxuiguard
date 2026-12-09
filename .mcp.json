@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "uxuiguard": {
+      "command": "npx",
+      "args": ["-y", "uxuiguard", "mcp"]
+    }
+  }
+}

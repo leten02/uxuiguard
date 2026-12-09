@@ -1,0 +1,28 @@
+{
+  "desktop": {
+    "skipLinkKeyboard": true,
+    "noOverflow": true,
+    "selectRightPaddingOk": true,
+    "viewport": "1440x1000",
+    "emptyReset": true,
+    "dialogInitialFocus": true,
+    "escapeAndRestore": true,
+    "validation": true,
+    "createAndRestore": true,
+    "saveError": true,
+    "keyboardFocusVisible": true
+  },
+  "mobile": {
+    "skipLinkKeyboard": true,
+    "noOverflow": true,
+    "selectRightPaddingOk": true,
+    "viewport": "390x844",
+    "emptyReset": true,
+    "dialogInitialFocus": true,
+    "escapeAndRestore": true,
+    "validation": true,
+    "createAndRestore": true,
+    "saveError": true,
+    "keyboardFocusVisible": true
+  }
+}

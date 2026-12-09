@@ -1,0 +1,50 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtempSync,readFileSync,writeFileSync,existsSync,mkdirSync,symlinkSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import path from 'node:path';
+import {spawnSync} from 'node:child_process';
+import {load,query,validate,prompt,root} from '../src/core.js';
+import {manage} from '../src/lifecycle.js';
+const install=(target,provider='both')=>manage('init',{target,provider});
+const temp=()=>mkdtempSync(path.join(tmpdir(),'design-lead-test-'));
+const cli=(...args)=>spawnSync(process.execPath,[path.join(root,'src/cli.js'),...args],{encoding:'utf8'});
+test('all measured values resolve to captured CSS evidence',()=>assert.equal(validate().valid,true));
+test('reject fabricated measurement',()=>{const kb=load();kb.records[0].value='999px';assert.throws(()=>validate(kb),/mismatch/)});
+test('reject unsupported status and missing estimate basis',()=>{const kb=load();kb.records.find(r=>r.status==='Proposed').basedOn=[];assert.throws(()=>validate(kb),/provenance/);assert.throws(()=>query({status:'official'}))});
+test('brand/status/category search isolation',()=>{const a=query({brand:'saas-workspace',status:'Verified',category:'radius'});assert.ok(a.length);assert.ok(a.every(r=>r.brand==='saas-workspace'&&r.status==='Verified'&&r.category==='radius'));assert.equal(query({brand:'editorial-landing',status:'Verified'}).length,0);assert.throws(()=>query({brand:'invalid'}))});
+test('host-specific agent registration and portable data',()=>{const d=temp();install(d);assert.match(readFileSync(path.join(d,'.claude/agents/design-lead.md'),'utf8'),/tools: Read/);assert.match(readFileSync(path.join(d,'.codex/agents/design-lead.toml'),'utf8'),/developer_instructions = /);assert.ok(existsSync(path.join(d,'.design-lead/evidence/sample-mobile.json')));assert.doesNotThrow(()=>install(d))});
+test('conflict preflight does not partly install',()=>{const d=temp();mkdirSync(path.join(d,'.codex/agents'),{recursive:true});writeFileSync(path.join(d,'.codex/agents/design-lead.toml'),'user custom');assert.throws(()=>install(d),/기존 파일/);assert.equal(existsSync(path.join(d,'.design-lead/base.json')),false)});
+test('symlink destinations refused',()=>{const d=temp();symlinkSync(temp(),path.join(d,'.claude'));assert.throws(()=>install(d),/심볼릭/)});
+test('provider-specific install',()=>{const d=temp();install(d,'codex');assert.ok(existsSync(path.join(d,'.codex/agents/design-lead.toml')));assert.ok(!existsSync(path.join(d,'.claude')));assert.throws(()=>install(temp(),'bad'))});
+test('prompt retains provenance, task, uncertainty and brand boundaries',()=>{const p=prompt('평가 화면 설계',{brand:'saas-workspace'});assert.match(p,/평가 화면 설계/);assert.match(p,/capturedAt/);assert.match(p,/Proposed/);assert.match(p,/DESIGN\.md/);assert.throws(()=>prompt(''))});
+test('CLI errors have nonzero exit',()=>{for(const args of [['oops'],['query','--brand','oops'],['query','--status'],['run','task','--provider','sh'],['brief'],['query','--oops','x']])assert.notEqual(cli(...args).status,0)});
+test('CLI JSON round trip and comparison',()=>{assert.equal(JSON.parse(cli('validate').stdout).valid,true);assert.ok(JSON.parse(cli('compare','--category','radius').stdout)['saas-workspace'].length);assert.match(cli('--help').stdout,/install/)});
+test('run uses literal stdin and propagates host exit status',()=>{const d=temp();const fake=path.join(d,'codex');writeFileSync(fake,'#!/usr/bin/env node\nlet s="";process.stdin.on("data",d=>s+=d);process.stdin.on("end",()=>{console.log(JSON.stringify({args:process.argv.slice(2),input:s}));process.exitCode=7})',{mode:0o755});const r=spawnSync(process.execPath,[path.join(root,'src/cli.js'),'run','$(touch /tmp/should-not-exist)','--brand','saas-workspace','--provider','codex'],{encoding:'utf8',env:{...process.env,PATH:d+path.delimiter+process.env.PATH}});assert.equal(r.status,7);const out=JSON.parse(r.stdout);assert.deepEqual(out.args.slice(0,3),['exec','--skip-git-repo-check','-c']);assert.match(out.args[3],/^developer_instructions=/);assert.equal(out.args.at(-1),'-');assert.match(out.input,/\$\(touch/)});
+test('design-md export includes 11 standard sections, provenance, dropdown rule, and Known Gaps',()=>{
+ const out=cli('design-md','--brand','saas-workspace');
+ assert.equal(out.status,0);
+ for(const heading of ['## Overview','## Colors','## Typography','## Layout','## Elevation & Depth','## Shapes','## Components','## Do\'s and Don\'ts','## Responsive Behavior','## Iteration Guide','## Known Gaps']){
+  assert.ok(out.stdout.includes(heading),'missing '+heading);
+ }
+ assert.match(out.stdout,/Verified/);
+ assert.match(out.stdout,/padding-right >= 36px/);
+ const d=temp(),outFile=path.join(d,'DESIGN.md');
+ const saved=cli('export-design-md','--brand','editorial-landing','--out',outFile);
+ assert.equal(saved.status,0);
+ assert.equal(JSON.parse(saved.stdout).written,outFile);
+ const text=readFileSync(outFile,'utf8');
+ assert.match(text,/editorial-landing-authenticated-unknown/);
+ assert.notEqual(cli('design-md','--brand','invalid').status,0);
+});
+test('agents listing and read-only subagent run flag',()=>{
+ const list=JSON.parse(cli('agents').stdout);
+ assert.deepEqual(list.map(a=>a.id),['design-lead','design-bridge','ux-microcopy-reviewer','ui-fixer','accessibility-tester']);
+ const d=temp(),fake=path.join(d,'codex');
+ writeFileSync(fake,'#!/usr/bin/env node\nprocess.stdin.resume();process.stdin.on("end",()=>console.log(JSON.stringify(process.argv.slice(2))))',{mode:0o755});
+ const r=spawnSync(process.execPath,[path.join(root,'src/cli.js'),'run','문구 검수','--provider','codex','--agent','ux-microcopy-reviewer'],{encoding:'utf8',env:{...process.env,PATH:d+path.delimiter+process.env.PATH}});
+ assert.equal(r.status,0);
+ const args=JSON.parse(r.stdout);
+ assert.ok(args.includes('-s')&&args.includes('read-only'));
+ assert.notEqual(cli('run','x','--provider','codex','--agent','nonexistent').status,0);
+});

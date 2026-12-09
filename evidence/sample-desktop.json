@@ -1,0 +1,212 @@
+{
+  "id": "sample-desktop",
+  "url": "examples/react-review (local MIT sample)",
+  "capturedAt": "2026-12-09T01:59:28.000Z",
+  "viewport": {
+    "width": 1440,
+    "height": 1000,
+    "dpr": 1
+  },
+  "elements": [
+    {
+      "selector": "aside",
+      "tag": "ASIDE",
+      "styles": {
+        "font-family": "system-ui, -apple-system, sans-serif",
+        "font-size": "16px",
+        "font-weight": "400",
+        "line-height": "normal",
+        "color": "rgb(23, 36, 58)",
+        "background-color": "rgb(255, 255, 255)",
+        "padding-top": "36px",
+        "padding-right": "24px",
+        "padding-bottom": "36px",
+        "padding-left": "24px",
+        "gap": "44px",
+        "border-radius": "0px",
+        "min-height": "auto",
+        "appearance": "none"
+      }
+    },
+    {
+      "selector": "main",
+      "tag": "MAIN",
+      "styles": {
+        "font-family": "system-ui, -apple-system, sans-serif",
+        "font-size": "16px",
+        "font-weight": "400",
+        "line-height": "normal",
+        "color": "rgb(23, 36, 58)",
+        "background-color": "rgba(0, 0, 0, 0)",
+        "padding-top": "48px",
+        "padding-right": "48px",
+        "padding-bottom": "48px",
+        "padding-left": "48px",
+        "gap": "normal",
+        "border-radius": "0px",
+        "min-height": "auto",
+        "appearance": "none"
+      }
+    },
+    {
+      "selector": "h1",
+      "tag": "H1",
+      "styles": {
+        "font-family": "system-ui, -apple-system, sans-serif",
+        "font-size": "32px",
+        "font-weight": "700",
+        "line-height": "41.6px",
+        "color": "rgb(23, 36, 58)",
+        "background-color": "rgba(0, 0, 0, 0)",
+        "padding-top": "0px",
+        "padding-right": "0px",
+        "padding-bottom": "0px",
+        "padding-left": "0px",
+        "gap": "normal",
+        "border-radius": "0px",
+        "min-height": "0px",
+        "appearance": "none"
+      }
+    },
+    {
+      "selector": "header button.primary",
+      "tag": "BUTTON",
+      "styles": {
+        "font-family": "system-ui, -apple-system, sans-serif",
+        "font-size": "16px",
+        "font-weight": "600",
+        "line-height": "normal",
+        "color": "rgb(255, 255, 255)",
+        "background-color": "rgb(36, 86, 199)",
+        "padding-top": "10px",
+        "padding-right": "18px",
+        "padding-bottom": "10px",
+        "padding-left": "18px",
+        "gap": "normal",
+        "border-radius": "8px",
+        "min-height": "44px",
+        "appearance": "auto"
+      }
+    },
+    {
+      "selector": ".summary > div",
+      "tag": "DIV",
+      "styles": {
+        "font-family": "system-ui, -apple-system, sans-serif",
+        "font-size": "16px",
+        "font-weight": "400",
+        "line-height": "normal",
+        "color": "rgb(23, 36, 58)",
+        "background-color": "rgb(255, 255, 255)",
+        "padding-top": "24px",
+        "padding-right": "24px",
+        "padding-bottom": "24px",
+        "padding-left": "24px",
+        "gap": "normal",
+        "border-radius": "12px",
+        "min-height": "auto",
+        "appearance": "none"
+      }
+    },
+    {
+      "selector": ".panel",
+      "tag": "SECTION",
+      "styles": {
+        "font-family": "system-ui, -apple-system, sans-serif",
+        "font-size": "16px",
+        "font-weight": "400",
+        "line-height": "normal",
+        "color": "rgb(23, 36, 58)",
+        "background-color": "rgb(255, 255, 255)",
+        "padding-top": "0px",
+        "padding-right": "0px",
+        "padding-bottom": "0px",
+        "padding-left": "0px",
+        "gap": "normal",
+        "border-radius": "12px",
+        "min-height": "0px",
+        "appearance": "none"
+      }
+    },
+    {
+      "selector": "input#search",
+      "tag": "INPUT",
+      "styles": {
+        "font-family": "system-ui, -apple-system, sans-serif",
+        "font-size": "16px",
+        "font-weight": "400",
+        "line-height": "normal",
+        "color": "rgb(0, 0, 0)",
+        "background-color": "rgb(255, 255, 255)",
+        "padding-top": "10px",
+        "padding-right": "12px",
+        "padding-bottom": "10px",
+        "padding-left": "12px",
+        "gap": "normal",
+        "border-radius": "8px",
+        "min-height": "44px",
+        "appearance": "auto"
+      }
+    },
+    {
+      "selector": "select#status",
+      "tag": "SELECT",
+      "styles": {
+        "font-family": "system-ui, -apple-system, sans-serif",
+        "font-size": "16px",
+        "font-weight": "400",
+        "line-height": "normal",
+        "color": "rgb(0, 0, 0)",
+        "background-color": "rgb(255, 255, 255)",
+        "padding-top": "10px",
+        "padding-right": "40px",
+        "padding-bottom": "10px",
+        "padding-left": "12px",
+        "gap": "normal",
+        "border-radius": "8px",
+        "min-height": "44px",
+        "appearance": "none"
+      }
+    },
+    {
+      "selector": ".badge.live",
+      "tag": "SPAN",
+      "styles": {
+        "font-family": "system-ui, -apple-system, sans-serif",
+        "font-size": "12px",
+        "font-weight": "400",
+        "line-height": "normal",
+        "color": "rgb(23, 99, 66)",
+        "background-color": "rgb(228, 244, 236)",
+        "padding-top": "5px",
+        "padding-right": "10px",
+        "padding-bottom": "5px",
+        "padding-left": "10px",
+        "gap": "normal",
+        "border-radius": "6px",
+        "min-height": "0px",
+        "appearance": "none"
+      }
+    },
+    {
+      "selector": "table th",
+      "tag": "TH",
+      "styles": {
+        "font-family": "system-ui, -apple-system, sans-serif",
+        "font-size": "12px",
+        "font-weight": "700",
+        "line-height": "normal",
+        "color": "rgb(83, 97, 118)",
+        "background-color": "rgba(0, 0, 0, 0)",
+        "padding-top": "20px",
+        "padding-right": "24px",
+        "padding-bottom": "20px",
+        "padding-left": "24px",
+        "gap": "normal",
+        "border-radius": "0px",
+        "min-height": "0px",
+        "appearance": "none"
+      }
+    }
+  ]
+}

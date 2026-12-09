@@ -1,0 +1,22 @@
+# 프로젝트 구조 (`uxuiguard` v1.0.0)
+
+- `src/cli.js`: CLI 진입점 (`uxuiguard` / `design-lead` 별칭 — `scan`, `init`, `update`, `status`, `uninstall`, `agents`, `brands`, `query`, `compare`, `design-md`, `word-check`, `word-compare`, `mcp`, `mcp-config`, `brief`, `prompt`, `run`, `validate`)
+- `src/scan.js`: 기존 프로젝트 CSS 변수·색상·폰트·반경 자동 추출, `<select>`/`<textarea>`/두꺼운 선+연한 컬러 박스 AI 슬롭·한국어 카피 `file:line` 정적 진단 및 `DESIGN.md` 생성
+- `.mcp.json`: Claude Code 플러그인 연동용 오프라인 MCP 서버 정의 (`npx -y uxuiguard mcp`)
+- `src/core.js`: 근거 지식베이스 검색·검증(`Verified`/`Estimated`/`Proposed`/`unknown`) 및 표준 11개 섹션 `DESIGN.md` 생성
+- `src/word.js`: 오프라인 한국어 진단(`~하는 명사`, 번역투, 이중 피동, 형식명사, 높임 혼용, 만연체) 및 원본 대조(변경률·수치/단위·인용·종결체 잠금)
+- `src/mcp.js`: 무의존성 로컬 stdio MCP 서버 (JSON-RPC 2.0, 5개 오프라인 도구)
+- `src/agents.js`: 5개 서브에이전트 메타데이터 및 Claude(`.md`) / Codex(`.toml` + `sandbox_mode`) 렌더러
+- `src/lifecycle.js`: project/global `init`/`update`/`status`/`uninstall`, SHA-256 소유 해시와 사용자 수정 보호
+- `agents/instructions.md`: 메인 `design-lead` 원본 지시문
+- `agents/subagents/`: 특화 서브에이전트 원본 (`design-bridge`, `ux-microcopy-reviewer`, `ui-fixer`, `accessibility-tester`)
+- `agents/claude/`, `agents/codex/`: 생성된 에이전트 배포 파일 (`python3 scripts/export.py`)
+- `.claude-plugin/`: Claude Code 플러그인(`plugin.json`) 및 마켓플레이스(`marketplace.json`)
+- `skills/design-lead/`: 공용 UX/UI Skill 및 참고 문서 (`workflow.md`, `patterns.md`, `writing.md`, `design-md.md`)
+- `skills/design-word/`: 독립 한국어 글 다듬기 Skill 및 규칙 (`references/korean-rules.md`)
+- `knowledge/base.json`: MIT 오픈소스 프리셋 3종 (`saas-workspace`, `content-portal`, `editorial-landing`) 근거 데이터
+- `evidence/`: MIT 샘플(`examples/react-review`)의 데스크톱/모바일 실측 CSS JSON 2건
+- `examples/react-review/`: React + TypeScript + Vite 실사용 검증 샘플 (`ReviewDesk`)
+- `docs/`: 오픈소스 패턴(`PATTERNS.md`), 샘플 리뷰(`SAMPLE-REVIEW.md`), 구조(`STRUCTURE.md`), 브라우저 QA 결과 및 스크린샷
+- `test/`: `core.test.js`, `lifecycle.test.js`, `word.test.js`, `mcp.test.js`
+- `LICENSE`: MIT License

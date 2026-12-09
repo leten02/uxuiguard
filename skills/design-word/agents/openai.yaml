@@ -1,0 +1,4 @@
+interface:
+  display_name: "Design Word"
+  short_description: "원문의 의미와 말투를 유지하며 반복과 과장을 줄이는 글 다듬기"
+  default_prompt: "$design-word로 아래 글을 자연스럽게 다듬어 줘. 수정한 글만 보여 줘."

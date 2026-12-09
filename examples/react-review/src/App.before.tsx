@@ -1,0 +1,1 @@
+export function Before(){return <div className="before"><div>ReviewDesk</div><div>평가관리</div><input placeholder="검색"/><div onClick={()=>alert('준비중')}>평가 생성</div><div style={{width:1000}}>이름　직무　상태　지원자　수정</div><p style={{color:'#bbb'}}>신입 디자이너　디자인　진행중　24명　편집</p></div>}

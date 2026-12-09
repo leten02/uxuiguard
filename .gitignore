@@ -1,0 +1,10 @@
+node_modules/
+.DS_Store
+*.tgz
+.gstack/
+.design-lead/
+.claude/
+.codex/
+.agents/
+examples/*/node_modules/
+examples/*/dist/

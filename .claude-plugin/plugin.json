@@ -1,0 +1,23 @@
+{
+  "name": "uxuiguard",
+  "version": "1.0.0",
+  "description": "UXUIGuard — Evidence-first UX/UI Design Lead subagents (design-lead, design-bridge, ux-microcopy-reviewer, ui-fixer, accessibility-tester), Korean Design Word skill, DESIGN.md scanner, and 100% offline stdio MCP server.",
+  "author": {
+    "name": "leten02",
+    "url": "https://github.com/leten02"
+  },
+  "repository": "https://github.com/leten02/uxuiguard",
+  "homepage": "https://github.com/leten02/uxuiguard",
+  "license": "MIT",
+  "agents": [
+    "./agents/claude/design-lead.md",
+    "./agents/claude/design-bridge.md",
+    "./agents/claude/ux-microcopy-reviewer.md",
+    "./agents/claude/ui-fixer.md",
+    "./agents/claude/accessibility-tester.md"
+  ],
+  "skills": [
+    "./skills/design-lead",
+    "./skills/design-word"
+  ]
+}
