@@ -1,0 +1,23 @@
+{
+  "name": "uxuiguard",
+  "version": "1.0.0",
+  "description": "Evidence-first UX/UI Design Lead subagents, DESIGN.md workflow, AI UI slop checklist, and Korean UX copy rules (design-word).",
+  "author": {
+    "name": "leten02",
+    "url": "https://github.com/leten02"
+  },
+  "repository": "https://github.com/leten02/uxuiguard",
+  "homepage": "https://github.com/leten02/uxuiguard",
+  "license": "MIT",
+  "agents": [
+    "./agents/design-lead.md",
+    "./agents/design-bridge.md",
+    "./agents/ux-microcopy-reviewer.md",
+    "./agents/ui-fixer.md",
+    "./agents/accessibility-tester.md"
+  ],
+  "skills": [
+    "./skills/design-lead",
+    "./skills/design-word"
+  ]
+}

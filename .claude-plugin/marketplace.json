@@ -11,7 +11,7 @@
   "plugins": [
     {
       "name": "uxuiguard",
-      "source": ".",
+      "source": "./plugin",
       "description": "5 role-split UX/UI subagents + design-lead & design-word skills + project scanner & offline Korean word-check MCP.",
       "version": "1.0.0",
       "category": "design",
