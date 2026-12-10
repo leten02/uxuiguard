@@ -2,7 +2,7 @@
 
 > **근거 기반 UX/UI Design Lead 서브에이전트 5종, `DESIGN.md` 자동 스캐너, AI UI 슬롭 탐지, 한국어 글·UI 문구 다듬기(`design-word`), 100% 오프라인 로컬 MCP 서버를 Claude Code와 Codex에서 바로 쓰는 오픈소스 패키지입니다.**
 
-[English README](README.md)
+[라이브 인터랙티브 체험판](https://leten02.github.io/uxuiguard/) · [English README](README.md) · [npm (`uxuiguard`)](https://www.npmjs.com/package/uxuiguard)
 
 기존 프로젝트의 브랜드·토큰·컴포넌트를 보존하면서 코드 스캔(`DESIGN.md` 자동 생성), 화면 리뷰, 구현, 실제 렌더링 검증(드롭다운 우측 여백, `<textarea>` 리사이즈 빗금·이중 박스, 두꺼운 선+연한 컬러 중첩 박스, `<nav>` 슬로건, 모바일 overflow)과 한국어 문구 검수까지 한 번에 처리합니다. 외부 API 키나 서버 전송이 필요 없습니다.
 

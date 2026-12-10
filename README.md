@@ -2,7 +2,7 @@
 
 > **Evidence-first UX/UI Design Lead subagents, `DESIGN.md` scanner, AI UI slop detector, Korean UX writing rules (`design-word`), and a zero-dependency offline MCP server for Claude Code and Codex.**
 
-[한국어 문서 (README.ko.md)](README.ko.md)
+[Live Interactive Playground](https://leten02.github.io/uxuiguard/) · [한국어 문서 (README.ko.md)](README.ko.md) · [npm (`uxuiguard`)](https://www.npmjs.com/package/uxuiguard)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-10b981.svg)](LICENSE)
 [![Node >= 20](https://img.shields.io/badge/node-%3E%3D20-2456c7.svg)](package.json)

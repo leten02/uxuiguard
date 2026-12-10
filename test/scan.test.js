@@ -51,7 +51,15 @@ test('scanProject detects cramped select, textarea resize slop, missing focus-vi
  assert.match(md,/## Known Gaps/);
  assert.match(md,/select-right-padding/);
 
- // CLI scan --out DESIGN.md
+ // CLI pretty scorecard & --json & --out DESIGN.md
+ const pretty=cli('scan','--target',d);
+ assert.equal(pretty.status,0);
+ assert.match(pretty.stdout,/UXUIGuard Scan/);
+ assert.match(pretty.stdout,/Score:/);
+ assert.match(pretty.stdout,/ai-thick-tinted-box/);
+ const jsonOut=cli('scan','--target',d,'--json');
+ assert.equal(jsonOut.status,0);
+ assert.equal(JSON.parse(jsonOut.stdout).grade,res.grade);
  const outFile=path.join(d,'DESIGN.md');
  const r=cli('scan','--target',d,'--out',outFile);
  assert.equal(r.status,0);

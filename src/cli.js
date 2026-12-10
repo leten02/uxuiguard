@@ -6,12 +6,12 @@ import {spawnSync} from 'node:child_process';
 import {load,query,validate,prompt,exportDesignMd,root} from './core.js';
 import {AGENTS,getAgent,readAgentBody} from './agents.js';
 import {checkKoreanText,compareKoreanEdit} from './word.js';
-import {scanProject,renderScannedDesignMd} from './scan.js';
+import {scanProject,renderScannedDesignMd,formatScanReport} from './scan.js';
 import {startMcpServer} from './mcp.js';
 const help=`uxuiguard (UXUIGuard) — Open-Source UX/UI Design Lead & Korean Design Word
   brands
   agents
-  scan [--target 경로] [--out DESIGN.md] [--title 제목] [--md] (기존 프로젝트 토큰 추출·AI UI 슬롭/한국어 카피 정적 진단·DESIGN.md 생성)
+  scan [--target 경로] [--out DESIGN.md] [--title 제목] [--md] [--json] (프로젝트 점수·AI UI 슬롭/한국어 카피 진단·DESIGN.md 생성)
   query [검색어] [--brand saas-workspace|content-portal|editorial-landing] [--category typography|spacing|radius|color|surface|layout|component|interaction|accessibility|ux] [--status Verified|Estimated|Proposed]
   compare --category typography
   design-md [--brand 프리셋] [--title 제목] [--out DESIGN.md] (export-design-md 별칭)
@@ -28,7 +28,7 @@ const help=`uxuiguard (UXUIGuard) — Open-Source UX/UI Design Lead & Korean Des
   --help | --version
 설치·스캔·검색·DESIGN.md·한국어 진단·로컬 MCP는 API 키와 네트워크가 불필요합니다. run은 해당 호스트 CLI의 로그인과 사용 요금이 적용됩니다.`;
 const VALUE_OPTS=new Set(['brand','category','status','target','provider','scope','out','title','agent','file','original','edited','original-file','edited-file']);
-const FLAG_OPTS=new Set(['allow-register-shift','md']);
+const FLAG_OPTS=new Set(['allow-register-shift','md','json']);
 try{
  const args=process.argv.slice(2),cmd=args.shift()||'--help',opts={},words=[];
  for(let i=0;i<args.length;i++){
@@ -53,11 +53,13 @@ try{
    const outPath=path.resolve(opts.out);
    mkdirSync(path.dirname(outPath),{recursive:true});
    writeFileSync(outPath,md);
-   result={written:outPath,bytes:Buffer.byteLength(md),project:scanned.project,stack:scanned.stack,filesScanned:scanned.filesScanned,findingCount:scanned.findingCount,findings:scanned.findings};
+   result={written:outPath,bytes:Buffer.byteLength(md),project:scanned.project,score:scanned.score,grade:scanned.grade,stack:scanned.stack,filesScanned:scanned.filesScanned,findingCount:scanned.findingCount,findings:scanned.findings};
   }else if(opts.md){
    result=renderScannedDesignMd(scanned,{title:opts.title});
-  }else{
+  }else if(opts.json){
    result=scanned;
+  }else{
+   result=formatScanReport(scanned,{color:!!process.stdout.isTTY});
   }
   break;
  }

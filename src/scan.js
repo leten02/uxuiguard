@@ -197,12 +197,19 @@ export function scanProject(targetDir = process.cwd()) {
   });
  }
 
+ const penalties = {P0: 25, P1: 15, P2: 8, P3: 4};
+ const penalty = findings.reduce((sum, f) => sum + (penalties[f.severity] || 5), 0);
+ const score = Math.max(0, 100 - penalty);
+ const grade = score >= 90 ? 'A' : score >= 75 ? 'B' : score >= 60 ? 'C' : 'D';
+
  return {
   project: stack.name,
   root: rootDir,
   hasDesignMd,
   stack: stack.frameworks,
   filesScanned: {total: files.length, styles: styleFiles.length, ui: uiFiles.length},
+  score,
+  grade,
   tokens: {
    cssVariables: [...cssVars.entries()].slice(0, 30).map(([name, info]) => ({name, value: info.value, file: info.file})),
    colors: topEntries(colors, 12),
@@ -214,6 +221,37 @@ export function scanProject(targetDir = process.cwd()) {
   findingCount: findings.length,
   findings: findings.slice(0, 40)
  };
+}
+
+export function formatScanReport(scan, {color = false} = {}) {
+ const c = (code, text) => color ? `\x1b[${code}m${text}\x1b[0m` : text;
+ const scoreColor = scan.score >= 90 ? '32' : scan.score >= 70 ? '33' : '31';
+ const barFilled = Math.round(scan.score / 5);
+ const bar = '█'.repeat(barFilled) + '░'.repeat(20 - barFilled);
+ const sig = scan.accessibilitySignals;
+ const mark = ok => ok ? c('32', '✓') : c('33', '·');
+ const lines = [
+  `${c('1;34', 'UXUIGuard Scan')} — ${c('1', scan.project)}`,
+  `Score: ${c('1;' + scoreColor, `${scan.score} / 100 (Grade ${scan.grade})`)}  [${c(scoreColor, bar)}]`,
+  `Stack: ${scan.stack.length ? scan.stack.join(', ') : 'Plain Web'} · Files: ${scan.filesScanned.total} (${scan.filesScanned.styles} styles, ${scan.filesScanned.ui} UI)`,
+  `Tokens: ${scan.tokens.cssVariables.length} CSS vars · ${scan.tokens.colors.length} colors · ${scan.tokens.fontFamilies.length} fonts · ${scan.tokens.radii.length} radii`,
+  `Signals: [${mark(sig.hasFocusVisible)}] :focus-visible  [${mark(sig.hasReducedMotion)}] reduced-motion  [${mark(sig.cssSelectStyled)}] <select> padding  [${mark(sig.cssTextareaNoResize)}] textarea resize-none`,
+  ''
+ ];
+ if (!scan.findings.length) {
+  lines.push(c('32', '✓ No static AI UI slop or Korean copy defects detected.'));
+ } else {
+  lines.push(c('1', `Findings (${scan.findingCount}):`));
+  for (const f of scan.findings.slice(0, 15)) {
+   const sevColor = f.severity === 'P1' ? '31' : f.severity === 'P2' ? '33' : '36';
+   lines.push(`  ${c('1;' + sevColor, f.severity)} [${f.code}] ${c('2', `${f.file}:${f.line}`)}`);
+   lines.push(`     ${f.message}`);
+  }
+  if (scan.findingCount > 15) lines.push(`  ... and ${scan.findingCount - 15} more (run with --json to see all).`);
+ }
+ lines.push('');
+ lines.push(c('2', 'Next: npx uxuiguard scan --out DESIGN.md  |  --json for machine output'));
+ return lines.join('\n');
 }
 
 export function renderScannedDesignMd(scan, {title} = {}) {
