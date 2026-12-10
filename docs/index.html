@@ -3,253 +3,393 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>UXUIGuard — AI UI 슬롭 & 한국어 카피 오프라인 검수 툴킷</title>
-  <meta name="description" content="Claude Code와 Codex를 위한 근거 기반 UX/UI 서브에이전트 5종, DESIGN.md 자동 스캐너, 100% 오프라인 한국어 문구 진단기(/design-word) 및 로컬 MCP 서버." />
+  <title>UXUIGuard — AI UI 슬롭 & 한국어 문구 오프라인 검수</title>
+  <meta name="description" content="Cursor·Vercel 수준의 디테일을 지키는 오픈소스 UX/UI Design Lead 서브에이전트 5종, DESIGN.md 스캐너, 100% 오프라인 한국어 카피 진단기 및 로컬 MCP 서버." />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="UXUIGuard — AI UI Slop & Korean Copy Guard" />
+  <meta property="og:title" content="UXUIGuard — Stop shipping AI UI slop & awkward Korean copy" />
   <meta property="og:description" content="드롭다운 여백, 테이블 textarea 빗금, 두꺼운 컬러 박스, '~하는/~드리는 명사' 한국어 AI 투를 외부 전송 없이 로컬에서 잡습니다." />
   <meta property="og:image" content="https://leten02.github.io/uxuiguard/og-preview.png" />
   <meta property="og:url" content="https://leten02.github.io/uxuiguard/" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="UXUIGuard — AI UI Slop & Korean Copy Guard" />
-  <meta name="twitter:description" content="Scan any project into DESIGN.md, catch AI UI slop, and check Korean UX copy 100% offline." />
+  <meta name="twitter:description" content="Scan any frontend into DESIGN.md, catch AI UI slop, and check Korean UX copy 100% offline." />
   <meta name="twitter:image" content="https://leten02.github.io/uxuiguard/og-preview.png" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" />
   <style>
+    /* Editorial Warm Craft (Cursor #f7f7f4 warm canvas x Vercel 1px architectural hairline grid) */
     :root {
-      --bg: #f6f7f9;
+      --canvas: #f7f7f4;
       --surface: #ffffff;
-      --line: #e2e8f0;
-      --ink: #111827;
-      --muted: #536176;
-      --brand: #2456c7;
-      --brand-hover: #1b43a0;
-      --ok: #15803d;
-      --err: #b91c1c;
-      --radius: 10px;
+      --surface-soft: #f2f1ec;
+      --obsidian: #151513;
+      --obsidian-line: #2a2926;
+      --ink: #1d1c17;
+      --body: #53514a;
+      --muted: #848177;
+      --line: #e4e2da;
+      --line-strong: #cfccc2;
+      --accent: #e54d1e;
+      --accent-soft: rgba(229, 77, 30, 0.08);
+      --ok: #177a4d;
+      --ok-soft: rgba(23, 122, 77, 0.09);
+      --err: #c93333;
+      --err-soft: rgba(201, 51, 51, 0.08);
+      --sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { background: var(--canvas); color: var(--ink); }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", system-ui, sans-serif;
-      background: var(--bg);
+      font-family: var(--sans);
+      background: var(--canvas);
       color: var(--ink);
       line-height: 1.6;
       word-break: keep-all;
       -webkit-font-smoothing: antialiased;
-    }
-    p code, h2 code {
-      background: #e9eef6; color: #17243a; padding: 1px 6px; border-radius: 5px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.88em;
+      text-rendering: optimizeLegibility;
     }
     a { color: inherit; }
     button, input, select, textarea { font: inherit; }
-    :focus-visible { outline: 3px solid #ac6900; outline-offset: 2px; }
-    .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-    /* Top Nav */
-    header.nav {
-      background: rgba(255,255,255,0.9);
-      backdrop-filter: blur(8px);
+    /* Architectural frame */
+    .shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      border-left: 1px solid var(--line);
+      border-right: 1px solid var(--line);
+      background: var(--canvas);
+    }
+
+    /* Top bar */
+    header.topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(247, 247, 244, 0.88);
+      backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--line);
-      position: sticky; top: 0; z-index: 20;
     }
-    .nav-inner {
-      display: flex; align-items: center; justify-content: space-between;
-      height: 60px; gap: 16px;
+    .topbar-inner {
+      max-width: 1120px; margin: 0 auto;
+      height: 58px; padding: 0 32px;
+      border-left: 1px solid var(--line);
+      border-right: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
     }
-    .logo {
+    .brand {
       display: inline-flex; align-items: center; gap: 9px;
-      text-decoration: none; font-weight: 800; font-size: 18px; letter-spacing: -0.4px;
+      text-decoration: none; font-size: 16px; font-weight: 700; letter-spacing: -0.03em;
     }
-    .nav-links { display: flex; align-items: center; gap: 10px; }
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      min-height: 40px; padding: 8px 14px; border-radius: 8px;
-      border: 1px solid var(--line); background: var(--surface); color: var(--ink);
-      font-size: 13.5px; font-weight: 600; text-decoration: none; cursor: pointer;
-      transition: background-color 0.15s, border-color 0.15s;
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 3px;
+      background: var(--ink); position: relative; display: inline-block;
     }
-    .btn:hover { background: #f1f5f9; }
-    .btn.primary { background: var(--ink); border-color: var(--ink); color: #fff; }
-    .btn.primary:hover { background: #1f2937; }
+    .brand-dot::after {
+      content: ""; position: absolute; right: -2px; top: -2px;
+      width: 5px; height: 5px; border-radius: 999px; background: var(--accent);
+    }
+    .nav-right { display: flex; align-items: center; gap: 8px; }
+    .nav-link {
+      font-size: 13px; font-weight: 500; color: var(--body);
+      text-decoration: none; padding: 7px 11px; border-radius: 7px;
+      transition: color 0.15s, background-color 0.15s;
+    }
+    .nav-link:hover { color: var(--ink); background: var(--surface-soft); }
+    .cta-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      min-height: 36px; padding: 0 14px; border-radius: 999px;
+      background: var(--ink); color: #ffffff;
+      font-size: 13px; font-weight: 600; text-decoration: none;
+      transition: background-color 0.15s;
+    }
+    .cta-pill:hover { background: #33322b; }
 
     /* Hero */
-    .hero { padding: 56px 0 36px; }
-    .eyebrow {
-      display: inline-flex; align-items: center; gap: 7px;
-      font-size: 12px; font-weight: 700; color: var(--brand); letter-spacing: 0.2px;
-      margin-bottom: 14px;
+    .hero {
+      padding: 76px 36px 64px;
+      border-bottom: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: 1.12fr 1fr;
+      gap: 44px;
+      align-items: center;
     }
-    .eyebrow i { width: 7px; height: 7px; border-radius: 999px; background: var(--brand); display: inline-block; }
+    .kicker {
+      font-family: var(--mono);
+      font-size: 11.5px; font-weight: 500; letter-spacing: 0.04em;
+      color: var(--body); text-transform: uppercase;
+      display: inline-flex; align-items: center; gap: 8px;
+      margin-bottom: 18px;
+    }
+    .kicker i {
+      width: 6px; height: 6px; border-radius: 999px; background: var(--accent); display: inline-block;
+    }
     .hero h1 {
-      font-size: clamp(28px, 4.5vw, 44px);
-      font-weight: 800; letter-spacing: -1px; line-height: 1.2;
-      max-width: 780px;
+      font-size: clamp(32px, 4.2vw, 48px);
+      font-weight: 600;
+      letter-spacing: -0.04em;
+      line-height: 1.15;
+      color: var(--ink);
     }
-    .hero p.lead {
-      font-size: 16px; color: var(--muted); max-width: 680px; margin-top: 14px;
+    .hero h1 em {
+      font-style: normal;
+      color: var(--muted);
+    }
+    .hero p.sub {
+      margin-top: 18px;
+      font-size: 15.5px;
+      color: var(--body);
+      line-height: 1.65;
+      max-width: 500px;
+    }
+    .hero-actions {
+      margin-top: 28px;
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+    }
+    .cmd-pill {
+      display: inline-flex; align-items: center; gap: 10px;
+      background: var(--surface); border: 1px solid var(--line-strong);
+      border-radius: 999px; padding: 5px 6px 5px 16px;
+      min-height: 44px; max-width: 100%;
+    }
+    .cmd-pill code {
+      font-family: var(--mono); font-size: 12.5px; color: var(--ink);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .cmd-copy {
+      border: 0; background: var(--ink); color: #fff;
+      font-size: 12px; font-weight: 600; padding: 7px 13px; border-radius: 999px;
+      cursor: pointer; flex-shrink: 0; transition: background-color 0.15s;
+    }
+    .cmd-copy:hover { background: var(--accent); }
+    .hero-meta {
+      margin-top: 16px; display: flex; flex-wrap: wrap; gap: 16px;
+      font-family: var(--mono); font-size: 11.5px; color: var(--muted);
     }
 
-    /* Install Command Bar */
-    .install-card {
-      margin-top: 26px; background: var(--surface); border: 1px solid var(--line);
-      border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(15,23,42,0.04);
+    /* Obsidian Terminal Preview */
+    .terminal {
+      background: var(--obsidian);
+      border: 1px solid var(--obsidian-line);
+      border-radius: 14px;
+      overflow: hidden;
+      color: #edece6;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      line-height: 1.65;
     }
-    .tabs {
-      display: flex; gap: 4px; padding: 8px 10px; border-bottom: 1px solid var(--line);
-      background: #f8fafc; overflow-x: auto;
+    .term-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 11px 16px; border-bottom: 1px solid var(--obsidian-line);
+      background: #1b1b18;
     }
-    .tab {
-      border: 0; background: transparent; color: var(--muted); font-size: 12.5px;
-      font-weight: 600; padding: 7px 12px; border-radius: 6px; cursor: pointer; white-space: nowrap;
-      min-height: 36px;
+    .term-dots { display: flex; gap: 6px; }
+    .term-dots i { width: 9px; height: 9px; border-radius: 999px; background: #3b3a35; display: inline-block; }
+    .term-tabs { display: flex; gap: 4px; }
+    .term-tab {
+      border: 0; background: transparent; color: #8c8a80;
+      font-family: var(--mono); font-size: 11px; padding: 4px 9px; border-radius: 5px;
+      cursor: pointer;
     }
-    .tab[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(15,23,42,0.06); }
-    .cmd-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      padding: 14px 16px;
-    }
-    .cmd-row code {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 13.5px; color: var(--ink); overflow-x: auto; white-space: nowrap;
-    }
-    .copy-btn {
-      flex-shrink: 0; min-height: 38px; padding: 6px 12px; font-size: 12.5px; font-weight: 700;
-      border-radius: 7px; border: 1px solid var(--line); background: #f8fafc; color: var(--ink); cursor: pointer;
-    }
-    .copy-btn:hover { background: #eef2f6; }
+    .term-tab[aria-selected="true"] { background: #2b2a26; color: #f5f4ef; }
+    .term-body { padding: 18px 20px; display: flex; flex-direction: column; gap: 6px; min-height: 238px; }
+    .t-prompt { color: #9c9a90; }
+    .t-cmd { color: #f7f6f0; font-weight: 600; }
+    .t-ok { color: #5bd695; }
+    .t-warn { color: #f4b761; }
+    .t-err { color: #f58478; }
+    .t-dim { color: #7a786e; }
 
-    /* Sections */
-    section.block { padding: 36px 0; border-top: 1px solid var(--line); }
-    .sec-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
-    .sec-head h2 { font-size: 22px; font-weight: 800; letter-spacing: -0.4px; }
-    .sec-head p { font-size: 13.5px; color: var(--muted); margin-top: 4px; }
+    /* Section Header */
+    .section { border-bottom: 1px solid var(--line); }
+    .sec-head {
+      padding: 52px 36px 26px;
+      display: flex; justify-content: space-between; align-items: flex-end;
+      gap: 20px; flex-wrap: wrap;
+      border-bottom: 1px solid var(--line);
+    }
+    .sec-idx {
+      font-family: var(--mono); font-size: 11.5px; font-weight: 500;
+      color: var(--muted); letter-spacing: 0.05em; margin-bottom: 8px;
+    }
+    .sec-head h2 {
+      font-size: clamp(22px, 2.8vw, 30px);
+      font-weight: 600; letter-spacing: -0.03em; line-height: 1.25;
+    }
+    .sec-head p { font-size: 14px; color: var(--body); margin-top: 6px; }
 
-    /* Playground */
-    .playground {
-      display: grid; grid-template-columns: 1.15fr 1fr; gap: 18px; align-items: start;
+    /* Section 01: Live Korean Checker (2-column hairline split) */
+    .split-2 {
+      display: grid; grid-template-columns: 1.15fr 1fr;
+      background: var(--surface);
     }
-    .card {
-      background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
-      padding: 18px 20px; box-shadow: 0 1px 2px rgba(15,23,42,0.03);
+    .pane { padding: 28px 36px 32px; }
+    .pane + .pane { border-left: 1px solid var(--line); }
+    .preset-bar {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px;
     }
-    .preset-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
-    .preset {
-      font-size: 12px; font-weight: 600; padding: 6px 10px; border-radius: 6px;
-      border: 1px solid var(--line); background: #f8fafc; color: #334155; cursor: pointer;
-      min-height: 34px;
+    .preset-btn {
+      font-size: 12px; font-weight: 500; padding: 6px 11px; min-height: 34px;
+      border-radius: 999px; border: 1px solid var(--line); background: var(--canvas);
+      color: var(--body); cursor: pointer; transition: all 0.15s;
     }
-    .preset:hover { border-color: #94a3b8; color: var(--ink); }
-    .pg-textarea {
-      width: 100%; min-height: 148px; resize: none;
-      border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px 14px;
-      font-size: 14.5px; line-height: 1.65; color: var(--ink); background: #fff;
+    .preset-btn:hover { border-color: var(--ink); color: var(--ink); }
+    .pg-editor {
+      width: 100%; min-height: 158px; resize: none;
+      border: 1px solid var(--line); border-radius: 10px;
+      padding: 15px 16px; font-size: 15px; line-height: 1.7;
+      color: var(--ink); background: var(--canvas);
+      transition: border-color 0.15s, background-color 0.15s;
     }
-    .pg-textarea:focus-visible { border-color: var(--brand); outline: 3px solid rgba(36,86,199,0.16); outline-offset: 0; }
-    .privacy-note {
-      margin-top: 10px; font-size: 12px; color: var(--muted);
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    .pg-editor:focus-visible { background: var(--surface); border-color: var(--ink); outline: none; }
+    .pg-foot {
+      margin-top: 12px; display: flex; justify-content: space-between; align-items: center;
+      font-family: var(--mono); font-size: 11.5px; color: var(--muted);
     }
-    .score-head {
+    .score-strip {
       display: flex; align-items: baseline; justify-content: space-between;
-      padding-bottom: 12px; border-bottom: 1px solid #f1f5f9; margin-bottom: 12px;
+      padding-bottom: 16px; border-bottom: 1px solid var(--line); margin-bottom: 16px;
     }
-    .score-num { font-size: 28px; font-weight: 800; font-variant-numeric: tabular-nums; }
-    .score-num small { font-size: 13px; color: var(--muted); font-weight: 600; }
-    .reg-badge {
-      font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 6px;
-      background: #f1f5f9; color: #334155;
+    .score-big {
+      font-family: var(--mono); font-size: 36px; font-weight: 600;
+      letter-spacing: -0.04em; font-variant-numeric: tabular-nums;
     }
-    .issue-list { display: flex; flex-direction: column; gap: 10px; max-height: 240px; overflow-y: auto; }
-    .issue-item {
-      border-top: 1px solid #f1f5f9; padding-top: 10px; font-size: 13px;
+    .score-big small { font-size: 13px; font-weight: 400; color: var(--muted); }
+    .reg-tag {
+      font-family: var(--mono); font-size: 12px; font-weight: 500;
+      padding: 4px 10px; border-radius: 999px;
+      border: 1px solid var(--line); background: var(--canvas); color: var(--body);
     }
-    .issue-item:first-child { border-top: 0; padding-top: 0; }
-    .issue-top { display: flex; align-items: center; gap: 8px; margin-bottom: 3px; flex-wrap: wrap; }
-    .issue-cat { font-size: 11px; font-weight: 700; color: var(--err); background: #fef2f2; padding: 2px 7px; border-radius: 5px; }
-    .issue-match { font-weight: 700; color: var(--ink); }
-    .issue-sugg { font-size: 12.5px; color: var(--muted); }
-    .clean-msg { font-size: 13.5px; color: var(--ok); font-weight: 600; padding: 12px 0; }
+    .finding-list { display: flex; flex-direction: column; gap: 12px; max-height: 230px; overflow-y: auto; }
+    .finding-row { padding-top: 12px; border-top: 1px solid #f0efe9; }
+    .finding-row:first-child { padding-top: 0; border-top: 0; }
+    .finding-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .f-tag {
+      font-family: var(--mono); font-size: 11px; font-weight: 600;
+      color: var(--err); background: var(--err-soft);
+      padding: 2px 7px; border-radius: 4px;
+    }
+    .f-match { font-size: 13.5px; font-weight: 600; color: var(--ink); }
+    .f-sugg { font-size: 12.5px; color: var(--body); margin-top: 3px; }
+    .f-clean { font-size: 13.5px; font-weight: 600; color: var(--ok); padding: 14px 0; }
 
-    /* Interactive Before/After Switcher */
-    .mode-switch {
-      display: inline-flex; background: #e9eef5; padding: 3px; border-radius: 8px; gap: 2px;
+    /* Section 02: Interactive UI Slop Lab (3-column hairline grid) */
+    .seg-toggle {
+      display: inline-flex; padding: 3px; border-radius: 999px;
+      border: 1px solid var(--line-strong); background: var(--surface);
     }
-    .mode-switch button {
-      border: 0; background: transparent; padding: 7px 14px; border-radius: 6px;
-      font-size: 12.5px; font-weight: 700; color: var(--muted); cursor: pointer; min-height: 36px;
+    .seg-toggle button {
+      border: 0; background: transparent; padding: 7px 16px; border-radius: 999px;
+      font-size: 12.5px; font-weight: 600; color: var(--body); cursor: pointer;
+      min-height: 36px; transition: all 0.15s;
     }
-    .mode-switch button[aria-pressed="true"] {
-      background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(15,23,42,0.08);
-    }
-    .demo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-    .demo-card {
-      background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
-      padding: 18px; display: flex; flex-direction: column; gap: 12px; justify-content: space-between;
-    }
-    .demo-card h3 { font-size: 14px; font-weight: 800; }
-    .demo-card .caption { font-size: 12px; color: var(--muted); }
-    .demo-stage {
-      min-height: 112px; display: flex; align-items: center; justify-content: center;
-      background: #fafbfd; border: 1px solid #edf0f5; border-radius: 8px; padding: 14px;
-    }
+    .seg-toggle button[aria-pressed="true"] { background: var(--ink); color: #ffffff; }
 
-    /* Demo 1: Select */
-    .d-select-bad {
-      min-height: 44px; padding: 10px 12px; border: 1px solid #8795aa; border-radius: 8px; background: #fff;
+    .grid-3 {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      background: var(--surface);
     }
-    .d-select-good {
-      appearance: none; -webkit-appearance: none; min-height: 44px; min-width: 140px;
-      padding: 10px 40px 10px 12px; border: 1px solid #8795aa; border-radius: 8px; background: #fff;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M4 6L8 10L12 6' stroke='%23536176' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-      background-repeat: no-repeat; background-position: right 14px center; background-size: 16px 16px; cursor: pointer;
+    .cell {
+      padding: 28px 28px 30px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 18px;
     }
-
-    /* Demo 2: Table Textarea */
-    .d-ta-bad-wrap { display: grid; grid-template-columns: 1fr 1.3fr; gap: 8px; width: 100%; }
-    .d-ta-bad {
-      width: 100%; height: 64px; border: 1.5px solid #cbd5e1; border-radius: 14px; padding: 8px 10px;
-      font-size: 12px; background: #fff; resize: both;
-    }
-    .d-ta-good-wrap {
-      width: 100%; background: #fff; border: 1px solid var(--line); border-radius: 8px; overflow: hidden;
-    }
-    .d-ta-good-row { display: grid; grid-template-columns: 76px 1fr; gap: 8px; padding: 8px 10px; align-items: center; }
-    .d-ta-good-key { font-size: 12px; font-weight: 700; color: var(--ink); }
-    .d-ta-good-input {
-      width: 100%; resize: none; border: 1px solid transparent; border-radius: 6px; padding: 5px 7px;
-      font-size: 12px; color: #374151; background: transparent;
-    }
-    .d-ta-good-input:hover { background: #f8fafc; border-color: var(--line); }
-    .d-ta-good-input:focus-visible { background: #fff; border-color: var(--brand); outline: none; box-shadow: 0 0 0 3px rgba(36,86,199,0.12); }
-
-    /* Demo 3: Callout */
-    .d-call-bad {
-      width: 100%; border: 2px solid #3b82f6; border-left-width: 5px; background: #eff6ff;
-      border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px;
-    }
-    .d-call-bad strong { font-size: 12px; color: #1d4ed8; }
-    .d-call-bad span { font-size: 11.5px; background: #dbeafe; border: 1px solid #93c5fd; border-radius: 6px; padding: 5px 8px; color: #1e3a8a; font-weight: 600; }
-    .d-call-good {
-      width: 100%; background: #f3f5f8; border-radius: 12px; padding: 12px 14px;
-      display: flex; gap: 10px; align-items: flex-start;
-    }
-    .d-call-good .ic {
-      width: 28px; height: 28px; border-radius: 8px; background: #fff; flex-shrink: 0;
-      box-shadow: 0 1px 2px rgba(15,23,42,0.06), 0 0 0 1px rgba(15,23,42,0.05);
+    .cell + .cell { border-left: 1px solid var(--line); }
+    .cell-num { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-bottom: 6px; }
+    .cell h3 { font-size: 16px; font-weight: 600; letter-spacing: -0.02em; }
+    .cell .desc { font-size: 13px; color: var(--body); margin-top: 5px; line-height: 1.5; }
+    .stage {
+      min-height: 132px; padding: 18px;
+      background: var(--canvas); border: 1px solid var(--line); border-radius: 10px;
       display: flex; align-items: center; justify-content: center;
     }
-    .d-call-good strong { display: block; font-size: 12.5px; color: var(--ink); }
-    .d-call-good p { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
 
-    footer {
-      border-top: 1px solid var(--line); padding: 28px 0 44px; font-size: 13px; color: var(--muted);
-      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+    /* Live interactive examples inside stage */
+    .ex-sel-bad {
+      min-height: 44px; padding: 10px 12px; border: 1px solid #9ca3af; border-radius: 8px; background: #fff;
     }
+    .ex-sel-good {
+      appearance: none; -webkit-appearance: none; min-height: 44px; min-width: 146px;
+      padding: 10px 40px 10px 12px; border: 1px solid var(--line-strong); border-radius: 8px; background: #fff;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M4 6L8 10L12 6' stroke='%2353514a' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 14px center; background-size: 15px 15px;
+      cursor: pointer; color: var(--ink);
+    }
+    .ex-ta-bad-row { display: grid; grid-template-columns: 0.9fr 1.3fr; gap: 8px; width: 100%; }
+    .ex-ta-bad {
+      width: 100%; height: 68px; border: 1.5px solid #cbd5e1; border-radius: 14px;
+      padding: 8px 10px; font-size: 12px; background: #fff; resize: both;
+    }
+    .ex-ta-good {
+      width: 100%; background: #fff; border: 1px solid var(--line); border-radius: 8px;
+      padding: 8px 11px; display: grid; grid-template-columns: 74px 1fr; gap: 8px; align-items: center;
+    }
+    .ex-ta-good strong { font-size: 12px; font-weight: 600; color: var(--ink); }
+    .ex-ta-good textarea {
+      width: 100%; resize: none; border: 1px solid transparent; border-radius: 5px;
+      padding: 4px 6px; font-size: 12px; color: var(--body); background: transparent; line-height: 1.45;
+    }
+    .ex-ta-good textarea:hover { background: var(--canvas); border-color: var(--line); }
+    .ex-ta-good textarea:focus-visible { background: #fff; border-color: var(--ink); outline: none; }
 
-    @media (max-width: 820px) {
-      .playground { grid-template-columns: 1fr; }
-      .demo-grid { grid-template-columns: 1fr; }
-      .hero { padding: 36px 0 28px; }
+    .ex-call-bad {
+      width: 100%; border: 2px solid #3b82f6; border-left-width: 5px; background: #eff6ff;
+      border-radius: 12px; padding: 11px 12px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .ex-call-bad strong { font-size: 12px; color: #1d4ed8; }
+    .ex-call-bad span { font-size: 11.5px; background: #dbeafe; border: 1px solid #93c5fd; border-radius: 6px; padding: 5px 8px; color: #1e3a8a; font-weight: 600; }
+    .ex-call-good {
+      width: 100%; border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line-strong);
+      padding: 13px 2px; display: flex; flex-direction: column; gap: 5px;
+    }
+    .ex-call-good small { font-family: var(--mono); font-size: 10px; color: var(--accent); font-weight: 600; letter-spacing: 0.05em; }
+    .ex-call-good strong { font-size: 13px; font-weight: 600; color: var(--ink); }
+    .ex-call-good span { font-size: 11.5px; color: var(--body); }
+
+    /* Section 03: Architecture Spec Table */
+    .spec-table { width: 100%; border-collapse: collapse; background: var(--surface); font-size: 13.5px; }
+    .spec-table th, .spec-table td {
+      padding: 16px 36px; text-align: left; border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+    .spec-table thead th {
+      font-family: var(--mono); font-size: 11px; font-weight: 500;
+      text-transform: uppercase; letter-spacing: 0.05em;
+      color: var(--muted); background: var(--canvas);
+    }
+    .spec-table tbody tr:last-child td { border-bottom: 0; }
+    .mono-name { font-family: var(--mono); font-size: 12.5px; font-weight: 600; color: var(--ink); }
+    .mode-chip {
+      font-family: var(--mono); font-size: 11px; padding: 2px 8px; border-radius: 4px;
+      border: 1px solid var(--line); background: var(--canvas); color: var(--body); white-space: nowrap;
+    }
+    .mode-chip.write { border-color: rgba(229,77,30,0.28); color: var(--accent); background: var(--accent-soft); }
+
+    /* Footer */
+    footer.foot {
+      padding: 32px 36px 44px;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 12px;
+      font-size: 13px; color: var(--muted);
+    }
+    footer.foot a { text-decoration: none; color: var(--body); }
+    footer.foot a:hover { color: var(--ink); }
+
+    @media (max-width: 880px) {
+      .hero { grid-template-columns: 1fr; padding: 48px 20px 44px; gap: 28px; }
+      .topbar-inner { padding: 0 20px; }
+      .sec-head { padding: 40px 20px 22px; }
+      .split-2, .grid-3 { grid-template-columns: 1fr; }
+      .pane { padding: 22px 20px; }
+      .pane + .pane { border-left: 0; border-top: 1px solid var(--line); }
+      .cell { padding: 22px 20px; }
+      .cell + .cell { border-left: 0; border-top: 1px solid var(--line); }
+      .spec-table th, .spec-table td { padding: 14px 20px; }
+      .spec-table th:nth-child(2), .spec-table td:nth-child(2) { display: none; }
+      footer.foot { padding: 24px 20px 36px; }
+      .nav-link.hide-sm { display: none; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { transition: none !important; animation: none !important; }
@@ -257,136 +397,255 @@
   </style>
 </head>
 <body>
-  <header class="nav">
-    <div class="wrap nav-inner">
-      <a class="logo" href="https://github.com/leten02/uxuiguard">
-        <svg width="24" height="24" viewBox="0 0 240 240" fill="none" aria-hidden="true">
-          <path d="M120 18L204 52V116C204 169 167 207 120 224C73 207 36 169 36 116V52L120 18Z" fill="#17243a"/>
-          <path d="M72 120C84 98 101 88 120 88C139 88 156 98 168 120C156 142 139 152 120 152C101 152 84 142 72 120Z" stroke="#93c5fd" stroke-width="11"/>
-          <circle cx="120" cy="120" r="18" fill="#ffffff"/>
-        </svg>
-        <span>UXUI<em style="font-style:normal;color:var(--brand)">Guard</em></span>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="https://github.com/leten02/uxuiguard">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>UXUIGuard</span>
       </a>
-      <div class="nav-links">
-        <a class="btn" href="https://www.npmjs.com/package/uxuiguard" target="_blank" rel="noreferrer">npm v1.0.0</a>
-        <a class="btn primary" href="https://github.com/leten02/uxuiguard" target="_blank" rel="noreferrer">★ GitHub</a>
-      </div>
+      <nav class="nav-right" aria-label="주요 링크">
+        <a class="nav-link hide-sm" href="#checker">한국어 진단</a>
+        <a class="nav-link hide-sm" href="#slop-lab">UI 비교</a>
+        <a class="nav-link" href="https://www.npmjs.com/package/uxuiguard" target="_blank" rel="noreferrer">npm</a>
+        <a class="cta-pill" href="https://github.com/leten02/uxuiguard" target="_blank" rel="noreferrer">★ GitHub</a>
+      </nav>
     </div>
   </header>
 
-  <main class="wrap">
+  <div class="shell">
     <section class="hero">
-      <div class="eyebrow"><i></i>Claude Code · Codex · Agent Skills · 100% Offline MCP</div>
-      <h1>AI가 만든 UI의 거슬리는 디테일과 한국어 문구를 로컬에서 잡습니다.</h1>
-      <p class="lead">
-        기존 프로젝트의 브랜드와 토큰은 그대로 보존하면서, 드롭다운 우측 여백·테이블 <code>&lt;textarea&gt;</code> 리사이즈 빗금·두꺼운 컬러 박스·한국어 <code>~하는/~드리는 명사</code>를 자동으로 점검합니다.
-      </p>
+      <div>
+        <div class="kicker"><i></i>Claude Code · Codex · Offline MCP</div>
+        <h1>AI가 만든 화면의<br /><em>촌스러운 디테일</em>을<br />로컬에서 잡습니다.</h1>
+        <p class="sub">
+          브랜드와 기존 토큰은 그대로 지키면서, 드롭다운 우측 여백·테이블 <code>&lt;textarea&gt;</code> 리사이즈 빗금·두꺼운 컬러 박스·한국어 <code>~하는/~드리는 명사</code>를 코드 단계에서 점검합니다.
+        </p>
+        <div class="hero-actions">
+          <div class="cmd-pill">
+            <code id="hero-cmd">npx uxuiguard scan --out DESIGN.md</code>
+            <button class="cmd-copy" id="hero-copy" type="button">복사</button>
+          </div>
+        </div>
+        <div class="hero-meta">
+          <span>MIT License</span>
+          <span>0 Dependencies</span>
+          <span>0 Bytes Sent Externally</span>
+        </div>
+      </div>
 
-      <div class="install-card">
-        <div class="tabs" role="tablist" aria-label="설치 방법">
-          <button class="tab" role="tab" aria-selected="true" data-cmd="npx uxuiguard scan --out DESIGN.md">1. 프로젝트 스캔</button>
-          <button class="tab" role="tab" aria-selected="false" data-cmd="npx uxuiguard init --provider both">2. Claude + Codex 설치</button>
-          <button class="tab" role="tab" aria-selected="false" data-cmd="npx skills add leten02/uxuiguard">3. Agent Skills</button>
-          <button class="tab" role="tab" aria-selected="false" data-cmd="claude mcp add uxuiguard -- npx -y uxuiguard mcp">4. 로컬 MCP 연결</button>
+      <div class="terminal" aria-label="실행 예시">
+        <div class="term-bar">
+          <div class="term-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div class="term-tabs" role="tablist" aria-label="명령어 전환">
+            <button class="term-tab" role="tab" aria-selected="true" data-mode="scan">scan</button>
+            <button class="term-tab" role="tab" aria-selected="false" data-mode="init">init</button>
+            <button class="term-tab" role="tab" aria-selected="false" data-mode="skills">skills</button>
+            <button class="term-tab" role="tab" aria-selected="false" data-mode="mcp">mcp</button>
+          </div>
         </div>
-        <div class="cmd-row">
-          <code id="cmd-text">npx uxuiguard scan --out DESIGN.md</code>
-          <button class="copy-btn" id="copy-btn" type="button">복사</button>
-        </div>
+        <div class="term-body" id="term-body"></div>
       </div>
     </section>
 
-    <section class="block" aria-labelledby="pg-title">
+    <section class="section" id="checker" aria-labelledby="checker-h">
       <div class="sec-head">
         <div>
-          <h2 id="pg-title">한국어 문구 오프라인 진단 체험 (<code>/design-word</code>)</h2>
-          <p>내 메일·UI 문구를 붙여 넣어 보세요. 외부 서버로 한 글자도 전송되지 않습니다.</p>
+          <div class="sec-idx">01 / OFFLINE KOREAN COPY QA (/design-word)</div>
+          <h2 id="checker-h">내 메일·UI 문구, 지금 바로 진단해 보세요</h2>
+          <p>외부 API 호출 없이 브라우저 안에서 즉시 계산합니다. 원문은 어디에도 전송되지 않습니다.</p>
         </div>
       </div>
 
-      <div class="playground">
-        <div class="card">
-          <div class="preset-row">
-            <button class="preset" type="button" data-sample="저장하는 버튼을 눌러 관리하는 화면으로 이동합니다. 성공적으로 완료되었습니다.">UI 문구 예시</button>
-            <button class="preset" type="button" data-sample="추가로 제안드리는 사항과 공유드리는 자료입니다. 이 부분에 대해 확인하실 수 있습니다. 확인해 보세요.">업무 메일 예시</button>
-            <button class="preset" type="button" data-sample="중요한 것은 이미 보여진 혁신적 기능을 통해 팀의 가능성을 발견하는 것이다.">AI 투 문장 예시</button>
+      <div class="split-2">
+        <div class="pane">
+          <div class="preset-bar">
+            <button class="preset-btn" type="button" data-sample="저장하는 버튼을 눌러 관리하는 화면으로 이동합니다. 성공적으로 완료되었습니다.">UI 문구 예시</button>
+            <button class="preset-btn" type="button" data-sample="추가로 제안드리는 사항과 공유드리는 자료입니다. 이 부분에 대해 확인하실 수 있습니다. 확인해 보세요.">업무 메일 예시</button>
+            <button class="preset-btn" type="button" data-sample="중요한 것은 이미 보여진 혁신적 기능을 통해 팀의 가능성을 발견하는 것이다.">AI 투 문장 예시</button>
           </div>
           <label for="ko-input" style="position:absolute;width:1px;height:1px;overflow:hidden;">진단할 한국어 문장</label>
-          <textarea id="ko-input" class="pg-textarea">저장하는 버튼을 눌러 관리하는 화면으로 이동합니다. 추가로 제안드리는 사항도 성공적으로 완료되었습니다.</textarea>
-          <div class="privacy-note">
-            <span>브라우저 내 순수 JavaScript 실행 · 외부 전송 0 bytes</span>
+          <textarea id="ko-input" class="pg-editor">저장하는 버튼을 눌러 관리하는 화면으로 이동합니다. 추가로 제안드리는 사항도 성공적으로 완료되었습니다.</textarea>
+          <div class="pg-foot">
+            <span>Local deterministic engine · 0 bytes sent</span>
             <span id="char-count">0자</span>
           </div>
         </div>
 
-        <div class="card" aria-live="polite">
-          <div class="score-head">
-            <div class="score-num"><span id="score-val">100</span> <small>/ 100</small></div>
-            <div class="reg-badge">종결체: <span id="reg-val">-</span></div>
+        <div class="pane" aria-live="polite">
+          <div class="score-strip">
+            <div class="score-big"><span id="score-val">100</span> <small>/ 100</small></div>
+            <div class="reg-tag">종결체 · <span id="reg-val">-</span></div>
           </div>
-          <div id="issue-list" class="issue-list"></div>
+          <div id="finding-list" class="finding-list"></div>
         </div>
       </div>
     </section>
 
-    <section class="block" aria-labelledby="slop-title">
+    <section class="section" id="slop-lab" aria-labelledby="slop-h">
       <div class="sec-head">
         <div>
-          <h2 id="slop-title">실전 AI UI 슬롭 Before ↔ After (직접 눌러 비교)</h2>
-          <p><code>UXUIGuard</code>의 <code>Visual Eye Pass</code>와 <code>uxuiguard scan</code>이 실제로 잡아내는 3가지 패턴입니다.</p>
+          <div class="sec-idx">02 / VISUAL EYE PASS (ANTI-AI-SLOP)</div>
+          <h2 id="slop-h">AI가 매번 망치는 3가지 UI, 직접 눌러 비교</h2>
+          <p><code>uxuiguard scan</code>이 정적 코드로 잡고, <code>/design-lead</code>가 렌더링 검증으로 마감합니다.</p>
         </div>
-        <div class="mode-switch" role="group" aria-label="전후 비교 전환">
-          <button id="btn-before" type="button" aria-pressed="false">✕ AI 기본값 (Before)</button>
-          <button id="btn-after" type="button" aria-pressed="true">✓ UXUIGuard (After)</button>
+        <div class="seg-toggle" role="group" aria-label="전후 비교">
+          <button id="btn-before" type="button" aria-pressed="false">Before · AI 기본값</button>
+          <button id="btn-after" type="button" aria-pressed="true">After · UXUIGuard</button>
         </div>
       </div>
 
-      <div class="demo-grid">
-        <div class="demo-card">
+      <div class="grid-3">
+        <div class="cell">
           <div>
-            <h3>1. 드롭박스 우측 여백</h3>
-            <p class="caption" id="cap-1">appearance: none + padding-right: 40px + 14px chevron</p>
+            <div class="cell-num">RULE 01</div>
+            <h3>드롭박스 우측 여백</h3>
+            <p class="desc" id="cap-1"></p>
           </div>
-          <div class="demo-stage" id="stage-1"></div>
+          <div class="stage" id="stage-1"></div>
         </div>
-
-        <div class="demo-card">
+        <div class="cell">
           <div>
-            <h3>2. 편집 테이블 &lt;textarea&gt;</h3>
-            <p class="caption" id="cap-2">resize: none + 평소 무테두리 인라인 셀 + 1열 키 위계</p>
+            <div class="cell-num">RULE 02</div>
+            <h3>편집 테이블 &lt;textarea&gt;</h3>
+            <p class="desc" id="cap-2"></p>
           </div>
-          <div class="demo-stage" id="stage-2"></div>
+          <div class="stage" id="stage-2"></div>
         </div>
-
-        <div class="demo-card">
+        <div class="cell">
           <div>
-            <h3>3. 콜아웃 강조 박스</h3>
-            <p class="caption" id="cap-3">외곽선 없는 소프트 표면 + 아이콘 앵커 (테두리 ≤ 1px)</p>
+            <div class="cell-num">RULE 03</div>
+            <h3>콜아웃 강조 박스</h3>
+            <p class="desc" id="cap-3"></p>
           </div>
-          <div class="demo-stage" id="stage-3"></div>
+          <div class="stage" id="stage-3"></div>
         </div>
       </div>
     </section>
-  </main>
 
-  <footer class="wrap">
-    <span>UXUIGuard · Created by <a href="https://github.com/leten02">leten02</a> · MIT License</span>
-    <span><a href="https://github.com/leten02/uxuiguard">GitHub</a> · <a href="https://www.npmjs.com/package/uxuiguard">npm</a></span>
-  </footer>
+    <section class="section" aria-labelledby="arch-h">
+      <div class="sec-head">
+        <div>
+          <div class="sec-idx">03 / ARCHITECTURE · 5 SUBAGENTS + 2 SKILLS + 5 MCP TOOLS</div>
+          <h2 id="arch-h">읽기 전용 감사와 수정 전담을 분리했습니다</h2>
+          <p>Claude Code 도구 권한과 Codex <code>sandbox_mode</code>를 역할에 맞게 고정합니다.</p>
+        </div>
+      </div>
+      <table class="spec-table">
+        <thead>
+          <tr>
+            <th>에이전트 / 스킬</th>
+            <th>권한</th>
+            <th>담당 역할</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="mono-name">design-lead</td>
+            <td><span class="mode-chip write">workspace-write</span></td>
+            <td>근거 기반 UX/UI 리뷰, <code>DESIGN.md</code> 정렬, 프론트엔드 구현 및 Visual Eye Pass 검증</td>
+          </tr>
+          <tr>
+            <td class="mono-name">design-bridge</td>
+            <td><span class="mode-chip">read-only</span></td>
+            <td>프로젝트·레퍼런스 <code>DESIGN.md</code>를 현재 스택 토큰·컴포넌트 명세와 <code>Known Gaps</code>로 번역</td>
+          </tr>
+          <tr>
+            <td class="mono-name">ux-microcopy-reviewer</td>
+            <td><span class="mode-chip">read-only</span></td>
+            <td>코드 안의 버튼·오류·빈 상태·라벨 문구를 <code>file:line</code> 단위로 검수하고 최소 수정안 제시</td>
+          </tr>
+          <tr>
+            <td class="mono-name">ui-fixer</td>
+            <td><span class="mode-chip write">workspace-write</span></td>
+            <td>드롭다운 여백, <code>&lt;textarea&gt;</code> 빗금, 두꺼운 컬러 박스, overflow 결함만 최소 diff로 수정</td>
+          </tr>
+          <tr>
+            <td class="mono-name">accessibility-tester</td>
+            <td><span class="mode-chip">read-only</span></td>
+            <td>WCAG 2.1 AA 대비, 키보드 초점·모달 복귀, 모바일 overflow, 컨트롤 여백 감사</td>
+          </tr>
+          <tr>
+            <td class="mono-name">/design-word + MCP</td>
+            <td><span class="mode-chip">100% offline</span></td>
+            <td><code>~하는/~드리는 명사</code>, 높임 잠금, 수치·인용 훼손 대조(<code>word-check</code> · <code>word-compare</code> · <code>scan_project</code>)</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <footer class="foot">
+      <span>UXUIGuard · Built by <a href="https://github.com/leten02">leten02</a> · MIT License</span>
+      <span><a href="https://github.com/leten02/uxuiguard">GitHub</a> · <a href="https://www.npmjs.com/package/uxuiguard">npm</a> · <a href="https://github.com/leten02/uxuiguard/releases/tag/v1.0.0">Release v1.0.0</a></span>
+    </footer>
+  </div>
 
   <script>
-    // Install tabs & copy
-    const tabs = document.querySelectorAll('.tab');
-    const cmdText = document.getElementById('cmd-text');
-    const copyBtn = document.getElementById('copy-btn');
-    tabs.forEach(t => t.addEventListener('click', () => {
-      tabs.forEach(x => x.setAttribute('aria-selected', String(x === t)));
-      cmdText.textContent = t.dataset.cmd;
-      copyBtn.textContent = '복사';
-    }));
-    copyBtn.addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText(cmdText.textContent); copyBtn.textContent = '복사됨 ✓'; setTimeout(() => copyBtn.textContent = '복사', 1500); } catch {}
+    const MODES = {
+      scan: {
+        cmd: 'npx uxuiguard scan --out DESIGN.md',
+        lines: [
+          ['t-cmd', '$ npx uxuiguard scan --out DESIGN.md'],
+          ['t-ok',  'Score: 84 / 100 (Grade B)  [█████████████████░░░]'],
+          ['t-dim', 'Stack: React, Vite, TypeScript · 14 files scanned'],
+          ['t-warn','P2 [select-right-padding] src/FilterBar.tsx:18'],
+          ['t-warn','P2 [textarea-resize-slop] src/RuleTable.tsx:42'],
+          ['t-warn','P2 [ai-thick-tinted-box]  src/NoticeCard.tsx:11'],
+          ['t-err', 'P2 [korean-copy] "저장하는 버튼" -> "저장 버튼"'],
+          ['t-ok',  '✓ Wrote DESIGN.md (11 sections · Known Gaps)']
+        ]
+      },
+      init: {
+        cmd: 'npx uxuiguard init --provider both',
+        lines: [
+          ['t-cmd', '$ npx uxuiguard init --provider both'],
+          ['t-dim', 'Installing 5 subagents + 2 skills (SHA-256 tracked)...'],
+          ['t-ok',  '✓ .claude/agents/{design-lead,design-bridge,ui-fixer,...}.md'],
+          ['t-ok',  '✓ .codex/agents/{design-lead,design-bridge,ui-fixer,...}.toml'],
+          ['t-ok',  '✓ .claude/skills/{design-lead,design-word}/SKILL.md'],
+          ['t-ok',  '✓ .agents/skills/{design-lead,design-word}/SKILL.md'],
+          ['t-dim', 'User-modified files are never overwritten on update.']
+        ]
+      },
+      skills: {
+        cmd: 'npx skills add leten02/uxuiguard',
+        lines: [
+          ['t-cmd', '$ npx skills add leten02/uxuiguard'],
+          ['t-dim', 'Compatible with Claude Code, Codex, Cursor, Gemini CLI, Antigravity'],
+          ['t-ok',  '✓ Installed skill: design-lead (UX/UI Visual Eye Pass)'],
+          ['t-ok',  '✓ Installed skill: design-word (Korean copy & register lock)'],
+          ['t-dim', 'Use /design-lead or /design-word in chat right away.']
+        ]
+      },
+      mcp: {
+        cmd: 'claude mcp add uxuiguard -- npx -y uxuiguard mcp',
+        lines: [
+          ['t-cmd', '$ claude mcp add uxuiguard -- npx -y uxuiguard mcp'],
+          ['t-dim', '100% local stdio MCP (JSON-RPC 2.0 · 0 network calls)'],
+          ['t-ok',  '• scan_project        — tokens, AI slop & DESIGN.md'],
+          ['t-ok',  '• korean_word_check   — ~하는/~드리는 명사, 번역투, 높임 혼용'],
+          ['t-ok',  '• korean_word_compare — change rate, numbers, quotes, register'],
+          ['t-ok',  '• design_query / export_design_md']
+        ]
+      }
+    };
+
+    const heroCmd = document.getElementById('hero-cmd');
+    const heroCopy = document.getElementById('hero-copy');
+    const termBody = document.getElementById('term-body');
+    const termTabs = document.querySelectorAll('.term-tab');
+
+    function setTerm(mode) {
+      const m = MODES[mode];
+      heroCmd.textContent = m.cmd;
+      heroCopy.textContent = '복사';
+      termTabs.forEach(t => t.setAttribute('aria-selected', String(t.dataset.mode === mode)));
+      termBody.innerHTML = m.lines.map(([cls, text]) => `<div class="${cls}">${text.replace(/</g,'&lt;')}</div>`).join('');
+    }
+    termTabs.forEach(t => t.addEventListener('click', () => setTerm(t.dataset.mode)));
+    heroCopy.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(heroCmd.textContent); heroCopy.textContent = '복사됨 ✓'; setTimeout(() => heroCopy.textContent = '복사', 1500); } catch {}
     });
+    setTerm('scan');
 
     // Offline Korean checker (mirrors src/word.js)
     const NOUNS = ['입력창','컴포넌트','메시지','보고서','아이콘','토스트','테이블','페이지','리스트','버튼','화면','모달','팝업','목록','기능','기준','문구','안내','영역','메뉴','카드','필드','옵션','상태','로직','과정','단계','방법','도구','패널','헤더','푸터','필터','배지','라벨','링크','알림','항목','요소','설정','정책','규칙','문서','절차','방식','작업','사항','내용','자료','부분','안건','일정','계획','내역','창','탭','폼','표'];
@@ -431,28 +690,29 @@
     const koInput = document.getElementById('ko-input');
     const scoreVal = document.getElementById('score-val');
     const regVal = document.getElementById('reg-val');
-    const issueList = document.getElementById('issue-list');
+    const findingList = document.getElementById('finding-list');
     const charCount = document.getElementById('char-count');
+
     function renderCheck() {
       const text = koInput.value;
       charCount.textContent = text.length + '자';
       const r = runCheck(text);
       scoreVal.textContent = r.score;
-      scoreVal.style.color = r.score >= 90 ? '#15803d' : r.score >= 70 ? '#b45309' : '#b91c1c';
+      scoreVal.style.color = r.score >= 90 ? '#177a4d' : r.score >= 70 ? '#b45309' : '#c93333';
       regVal.textContent = r.reg;
       if (!r.issues.length) {
-        issueList.innerHTML = '<div class="clean-msg">✓ 감지된 번역투·~하는 명사·이중 피동·높임 혼용이 없습니다.</div>';
+        findingList.innerHTML = '<div class="f-clean">✓ 감지된 ~하는/~드리는 명사·번역투·이중 피동·높임 혼용이 없습니다.</div>';
       } else {
-        issueList.innerHTML = r.issues.map(i =>
-          `<div class="issue-item"><div class="issue-top"><span class="issue-cat">${i.label}</span><span class="issue-match">"${i.match.replace(/</g,'&lt;')}"</span></div><div class="issue-sugg">${i.sugg}</div></div>`
+        findingList.innerHTML = r.issues.map(i =>
+          `<div class="finding-row"><div class="finding-head"><span class="f-tag">${i.label}</span><span class="f-match">"${i.match.replace(/</g,'&lt;')}"</span></div><div class="f-sugg">${i.sugg}</div></div>`
         ).join('');
       }
     }
     koInput.addEventListener('input', renderCheck);
-    document.querySelectorAll('.preset').forEach(b => b.addEventListener('click', () => { koInput.value = b.dataset.sample; renderCheck(); }));
+    document.querySelectorAll('.preset-btn').forEach(b => b.addEventListener('click', () => { koInput.value = b.dataset.sample; renderCheck(); }));
     renderCheck();
 
-    // Interactive UI Slop Before/After
+    // Interactive Slop Lab
     const btnBefore = document.getElementById('btn-before');
     const btnAfter = document.getElementById('btn-after');
     function renderDemos(after) {
@@ -460,24 +720,24 @@
       btnAfter.setAttribute('aria-pressed', String(after));
       document.getElementById('cap-1').textContent = after
         ? 'appearance: none + padding-right: 40px + 14px chevron'
-        : '대칭 padding: 10px 12px로 네이티브 화살표가 오른쪽 끝에 붙음';
+        : '대칭 padding: 10px 12px로 화살표가 오른쪽 테두리에 붙음';
       document.getElementById('stage-1').innerHTML = after
-        ? '<select aria-label="상태 선택" class="d-select-good"><option>전체</option><option>진행 중</option><option>완료</option></select>'
-        : '<select aria-label="상태 선택" class="d-select-bad"><option>전체</option><option>진행 중</option><option>완료</option></select>';
+        ? '<select aria-label="상태 선택" class="ex-sel-good"><option>전체</option><option>진행 중</option><option>완료</option></select>'
+        : '<select aria-label="상태 선택" class="ex-sel-bad"><option>전체</option><option>진행 중</option><option>완료</option></select>';
 
       document.getElementById('cap-2').textContent = after
         ? 'resize: none + 평소 무테두리 인라인 셀 + 1열 키 위계'
         : '셀마다 둥근 테두리 박스 + 우하단 리사이즈 빗금(//) 노출';
       document.getElementById('stage-2').innerHTML = after
-        ? '<div class="d-ta-good-wrap"><div class="d-ta-good-row"><span class="d-ta-good-key">예산 결정</span><textarea rows="2" class="d-ta-good-input" aria-label="원칙">담당자가 결정하지 않고 안을 올린다</textarea></div></div>'
-        : '<div class="d-ta-bad-wrap"><textarea class="d-ta-bad" aria-label="항목">예산 결정</textarea><textarea class="d-ta-bad" aria-label="원칙">담당자가 결정하지 않고 안을 올린다</textarea></div>';
+        ? '<div class="ex-ta-good"><strong>예산 결정</strong><textarea rows="2" aria-label="원칙">담당자가 결정하지 않고 안을 올린다</textarea></div>'
+        : '<div class="ex-ta-bad-row"><textarea class="ex-ta-bad" aria-label="항목">예산 결정</textarea><textarea class="ex-ta-bad" aria-label="원칙">담당자가 결정하지 않고 안을 올린다</textarea></div>';
 
       document.getElementById('cap-3').textContent = after
-        ? '외곽선 없는 소프트 표면 + 아이콘 앵커 (테두리 ≤ 1px)'
+        ? '박스 틀을 벗어난 노박스 에디토리얼 (위아래 1px 선 + 포인트 라벨)'
         : '두꺼운 border-2/border-l-4 안에 또 연한 파란 박스 중첩';
       document.getElementById('stage-3').innerHTML = after
-        ? '<div class="d-call-good"><div class="ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#17243a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div><div><strong>승인 전 확인 안내</strong><p>예산 검토 · 일정 확인 · 담당자 승인</p></div></div>'
-        : '<div class="d-call-bad"><strong>승인 전 확인 안내</strong><span>예산 검토 · 일정 확인 · 담당자 승인</span></div>';
+        ? '<div class="ex-call-good"><small>BEFORE APPROVAL</small><strong>승인 라인을 확인한 뒤 운영안을 확정하세요</strong><span>1 예산 검토 → 2 일정 확인 → 3 담당자 승인</span></div>'
+        : '<div class="ex-call-bad"><strong>승인 전 확인 안내</strong><span>예산 검토 · 일정 확인 · 담당자 승인</span></div>';
     }
     btnBefore.addEventListener('click', () => renderDemos(false));
     btnAfter.addEventListener('click', () => renderDemos(true));
