@@ -321,6 +321,7 @@
           <div class="seg" role="group" aria-label="예시 선택">
             <button class="mini-btn" type="button" data-preset="ui" aria-pressed="true">UI 문구</button>
             <button class="mini-btn" type="button" data-preset="mail" aria-pressed="false">업무 메일</button>
+            <button class="mini-btn" type="button" data-preset="literal" aria-pressed="false">직역투</button>
             <button class="mini-btn" type="button" data-preset="custom" aria-pressed="false">직접 입력</button>
           </div>
           <div class="seg">
@@ -389,7 +390,7 @@
       </div>
       <div class="inv-list">
         <div class="inv-row"><code>/design-lead</code><span>기존 브랜드·토큰을 보존하며 리뷰, 구현, 렌더링 검증까지 수행</span></div>
-        <div class="inv-row"><code>/design-word</code><span>~하는/~드리는 명사 압축, 높임 잠금, 번역투·이중 피동 정리</span></div>
+        <div class="inv-row"><code>/design-word</code><span>~하는/~드리는 명사 압축, 영어 직역투·번역투 제거, 높임 잠금, 이중 피동 정리</span></div>
         <div class="inv-row"><code>design-bridge</code><span>읽기 전용 · DESIGN.md를 현재 스택 토큰과 Known Gaps로 번역</span></div>
         <div class="inv-row"><code>ux-microcopy-reviewer</code><span>읽기 전용 · 코드 내 UI 문구를 file:line 단위로 검수</span></div>
         <div class="inv-row"><code>ui-fixer</code><span>드롭다운 여백, 테이블 빗금, 컬러 중첩 박스, overflow 최소 수정</span></div>
@@ -428,7 +429,8 @@
     // Click-to-fix Korean proofreader (mirrors src/word.js)
     const PRESETS = {
       ui: '저장하는 버튼을 눌러 관리하는 화면으로 이동합니다. 필터링하는 기능이 성공적으로 완료되었습니다.',
-      mail: '추가로 제안드리는 사항과 공유드리는 자료입니다. 이 부분에 대해 확인하실 수 있습니다.'
+      mail: '추가로 제안드리는 사항과 공유드리는 자료입니다. 이 부분에 대해 확인하실 수 있습니다.',
+      literal: '당신의 계정은 빠르게 검색할 수 있게 해 줍니다. 지금 확인할 필요가 있습니다. 바로 결정을 내립니다.'
     };
     const NOUNS = ['입력창','컴포넌트','메시지','보고서','아이콘','토스트','테이블','페이지','리스트','버튼','화면','모달','팝업','목록','기능','기준','문구','안내','영역','메뉴','카드','필드','옵션','상태','로직','과정','단계','방법','도구','패널','헤더','푸터','필터','배지','라벨','링크','알림','항목','요소','설정','정책','규칙','문서','절차','방식','작업','사항','내용','자료','부분','안건','일정','계획','내역','창','탭','폼','표'];
     const EXCLUDE = new Set(['원','좋아','선호','기대','바라','해당','존재','유사','동일','가능','불가능','중요','필요','적절','정확','안전','간단','복잡','다양','유효','명확','충분','일관','자연','유연','편리','신속','강력']);
@@ -438,6 +440,12 @@
       { re: /추가로\s+제안드리는\s+사항/g, to: () => '추가 제안 사항', reason: '~드리는 명사' },
       { re: /필터링하는\s+기능/g, to: () => '필터 기능', reason: '~하는 명사' },
       { re: new RegExp(`([가-힣]{2,6})(하는|시키는|드리는)\\s+(${NOUNS.join('|')})(?=${PART}(?:$|[\\s.,!?;:)"'」』”\\]]))`, 'g'), to: m => EXCLUDE.has(m[1]) ? null : `${m[1]} ${m[3]}`, reason: '~하는/~드리는 명사' },
+      { re: /당신의\s+/g, to: () => '', reason: '2인칭 직역(your)' },
+      { re: /할\s*수\s*있게\s*해\s*줍니다/g, to: () => '할 수 있습니다', reason: '사역 직역(allows)' },
+      { re: /할\s*필요가\s*있습니다/g, to: () => '해야 합니다', reason: '의무 직역(need to)' },
+      { re: /결정을\s*내립니다/g, to: () => '결정합니다', reason: '동사구 직역(make a decision)' },
+      { re: /조치를\s*취합니다/g, to: () => '대응합니다', reason: '동사구 직역(take action)' },
+      { re: /무언가\s*잘못되었습니다/g, to: () => '처리하지 못했습니다. 다시 시도해 주세요', reason: '영어 직역 UI' },
       { re: /성공적으로\s+완료되었습니다/g, to: () => '완료했습니다', reason: '영어 직역' },
       { re: /확인하실\s+수\s+있습니다/g, to: () => '확인할 수 있습니다', reason: '과잉 높임·번역투' },
       { re: /에\s+대해\s+/g, to: () => '을 ', reason: '번역투' },
@@ -452,7 +460,7 @@
         let m;
         while ((m = rule.re.exec(text)) !== null) {
           const replacement = rule.to(m);
-          if (!replacement) continue;
+          if (replacement === null || replacement === undefined) continue;
           const start = m.index, end = m.index + m[0].length;
           if (hits.some(h => !(end <= h.start || start >= h.end))) continue;
           hits.push({ start, end, match: m[0], replacement, reason: rule.reason });
@@ -485,7 +493,7 @@
         let html = '', pos = 0;
         spans.forEach((sp, i) => {
           html += esc(currentText.slice(pos, sp.start));
-          html += `<button type="button" class="fix-token" data-idx="${i}" title="${esc(sp.reason)} → ${esc(sp.replacement)}">${esc(sp.match)}</button>`;
+          html += `<button type="button" class="fix-token" data-idx="${i}" title="${esc(sp.reason)} → ${esc(sp.replacement || '(삭제)')}">${esc(sp.match.trim())}</button>${sp.match.endsWith(' ') ? ' ' : ''}`;
           pos = sp.end;
         });
         html += esc(currentText.slice(pos));
@@ -505,7 +513,7 @@
       if (spans.length === 0) {
         wordStatus.innerHTML = '<span class="ok">정리 완료 · 어색한 표현 없음</span>';
       } else {
-        wordStatus.textContent = `다듬을 표현 ${spans.length}건 (${spans.map(s => `${s.match} → ${s.replacement}`).slice(0, 2).join(', ')}${spans.length > 2 ? ' …' : ''})`;
+        wordStatus.textContent = `다듬을 표현 ${spans.length}건 (${spans.map(s => `${s.match.trim()} → ${s.replacement || '삭제'}`).slice(0, 2).join(', ')}${spans.length > 2 ? ' …' : ''})`;
       }
     }
 

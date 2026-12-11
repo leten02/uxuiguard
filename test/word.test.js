@@ -32,6 +32,28 @@ test('detects translationese, double passive, nominalization, ai-cliche, and reg
  assert.ok(res.score<60);
 });
 
+test('detects English literal translationese patterns and keeps natural Korean clean',()=>{
+ const literal='당신의 계정은 관리자에 의해 승인하도록 설계되었습니다. 이 기능은 빠르게 검색할 수 있게 해 줍니다. 지금 확인을 할 필요가 있습니다. 빠른 결정을 내립니다. 무언가 잘못되었습니다.';
+ const res=checkKoreanText(literal);
+ const trans=res.issues.filter(i=>i.category==='translationese');
+ const labels=new Set(trans.map(i=>i.label));
+ for(const expected of [
+  '2인칭 직역(당신)',
+  '수동태·설계 직역(by/designed to)',
+  '사역·허용 직역(allow/enable)',
+  '의무·당부 직역(need to/make sure)',
+  '동사구 직역(make/take)',
+  '영어 직역 UI 표현'
+ ]){
+  assert.ok(labels.has(expected),'expected label '+expected);
+ }
+
+ const natural='관리자가 계정을 승인했습니다. 빠르게 검색할 수 있습니다. 지금 확인해야 합니다. 빠르게 결정합니다. 불러오지 못했습니다. 다시 시도해 주십시오.';
+ const cleanRes=checkKoreanText(natural);
+ assert.equal(cleanRes.issues.length,0,'expected zero issues for natural Korean: '+JSON.stringify(cleanRes.issues));
+ assert.equal(cleanRes.score,100);
+});
+
 test('classifyRegister recognizes 합쇼체 (including ㅂ니다), 해요체, 한다체, 개조식',()=>{
  assert.equal(classifyRegister('평가를 저장합니다.'),'합쇼체');
  assert.equal(classifyRegister('바로 보냅니다.'),'합쇼체');
