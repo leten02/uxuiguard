@@ -1,0 +1,285 @@
+[
+  {
+    "id": "mail-01",
+    "domain": "mail",
+    "title": "업무 메일 — ~드리는 명사 + 과잉 높임 + 격식 유지",
+    "original": "추가로 제안드리는 사항과 공유드리는 자료입니다. 첨부 파일에서 세부 일정을 확인하실 수 있습니다.",
+    "edited": "추가 제안 사항과 공유 자료입니다. 첨부 파일에서 세부 일정을 확인할 수 있습니다.",
+    "mustDetect": [
+      { "category": "verb-noun-modifier", "match": "제안드리는 사항" },
+      { "category": "verb-noun-modifier", "match": "공유드리는 자료" },
+      { "category": "translationese", "match": "하실 수 있습니다" }
+    ],
+    "mustNotFlagEdited": true,
+    "expectedVerdict": "ok",
+    "badOveredit": {
+      "text": "추가 제안과 공유 자료예요. 첨부에서 보세요.",
+      "expectedVerdict": "abort",
+      "reason": "합쇼체→해요체 임의 전환 + 과교정"
+    }
+  },
+  {
+    "id": "mail-02",
+    "domain": "mail",
+    "title": "회의 후속 메일 — 번역투 전치사구 + need to 직역",
+    "original": "어제 회의 일정에 대해 안내합니다. 예산안과 관련하여 이번 주 금요일까지 검토를 마칠 필요가 있습니다.",
+    "edited": "어제 회의 일정을 안내합니다. 예산안은 이번 주 금요일까지 검토를 마쳐야 합니다.",
+    "mustDetect": [
+      { "category": "translationese", "match": "에 대해" },
+      { "category": "translationese", "match": "과 관련하여" },
+      { "category": "translationese", "match": "마칠 필요가 있습니다" }
+    ],
+    "mustNotFlagEdited": true,
+    "expectedVerdict": "ok"
+  },
+  {
+    "id": "mail-03",
+    "domain": "mail",
+    "title": "승인 요청 메일 — by 수동태 + 동사구 직역",
+    "original": "운영안은 담당 팀장에 의해 최종 승인되었습니다. 다음 단계에 대한 빠른 결정을 내립니다.",
+    "edited": "담당 팀장이 운영안을 최종 승인했습니다. 다음 단계를 빠르게 결정합니다.",
+    "mustDetect": [
+      { "category": "translationese", "match": "에 의해" },
+      { "category": "translationese", "match": "에 대한" },
+      { "category": "translationese", "match": "결정을 내립니다" }
+    ],
+    "mustNotFlagEdited": true,
+    "expectedVerdict": "ok"
+  },
+  {
+    "id": "mail-04",
+    "domain": "mail",
+    "title": "온보딩 안내 메일 — 형식명사 + Don't forget to 직역",
+    "original": "초대 링크를 통해 워크스페이스에 합류하는 것이 가능합니다. 첫 로그인 후 비밀번호를 변경하는 것을 잊지 마세요.",
+    "edited": "초대 링크로 워크스페이스에 합류할 수 있어요. 첫 로그인 후 비밀번호를 꼭 변경해 주세요.",
+    "mustDetect": [
+      { "category": "translationese", "match": "를 통해" },
+      { "category": "nominalization", "match": "하는 것이 가능합니다" },
+      { "category": "translationese", "match": "하는 것을 잊지 마세요" }
+    ],
+    "mustNotFlagEdited": true,
+    "expectedVerdict": "ok"
+  },
+  {
+    "id": "slack-01",
+    "domain": "slack",
+    "title": "배포 공유 슬랙 — ~하는 명사 + 영어 직역 완료 문구",
+    "original": "저장하는 버튼과 필터링하는 기능 배포가 성공적으로 완료되었습니다. 지금 바로 확인해 보세요.",
+    "edited": "저장 버튼과 필터 기능 배포를 마쳤어요. 지금 바로 확인해 보세요.",
+    "mustDetect": [
+      { "category": "verb-noun-modifier", "match": "저장하는 버튼" },
+      { "category": "verb-noun-modifier", "match": "필터링하는 기능" },
+      { "category": "translationese", "match": "성공적으로 완료되었" },
+      { "category": "register-mix" }
+    ],
+    "mustNotFlagEdited": true,
+    "expectedVerdict": "ok"
+  },
+  {
+    "id": "slack-02",
+    "domain": "slack",
+    "title": "협업 슬랙 — 2인칭 직역 + allows 직역 + take action",
+    "original": "당신의 브랜치 설정은 자동 빌드를 바로 실행할 수 있게 해 줍니다. 오류 로그가 뜨면 즉시 조치를 취합니다.",
+    "edited": "현재 브랜치 설정으로 자동 빌드를 바로 실행할 수 있습니다. 오류 로그가 뜨면 즉시 대응합니다.",
+    "mustDetect": [
+      { "category": "translationese", "match": "당신의" },
+      { "category": "translationese", "match": "할 수 있게 해 줍니다" },
+      { "category": "translationese", "match": "조치를 취합니다" }
+    ],
+    "mustNotFlagEdited": true,
+    "expectedVerdict": "ok"
+  },
+  {
+    "id": "slack-03",
+    "domain": "slack",
+    "title": "디자인 리뷰 슬랙 — 이중 피동 + 종결체 혼용",
+    "original": "모바일에서 이미 보여진 배너가 다시 뜨고 있어요. 이 부분을 수정해서 다시 올립니다.",
+    "edited": "모바일에서 이미 보인 배너가 다시 뜨고 있어요. 이 부분을 수정해서 다시 올릴게요.",
+    "mustDetect": [
+      { "category": "double-passive", "match": "보여진" },
+      { "category": "register-mix" }
+    ],
+    "mustNotFlagEdited": true,
+    "expectedVerdict": "ok"
+  },
+  {
+    "id": "slack-04",
+    "domain": "slack",
+    "title": "기획 논의 슬랙 — ~에 있어 + due to the fact that + 가지고 있다",
+    "original": "일정 조율에 있어 리소스가 부족하다는 사실 때문에 우선순위를 조정합니다. 현재 3개 안건을 가지고 있습니다.",
+    "edited": "일정 조율 중 리소스가 부족해 우선순위를 조정합니다. 현재 안건이 3개 있습니다.",
+    "mustDetect": [
+      { "category": "translationese", "match": "에 있어" },
+      { "category": "translationese", "match": "다는 사실 때문에" },
+      { "category": "translationese", "match": "가지고 있습니다" }
+    ],
+    "mustNotFlagEdited": true,
+    "expectedVerdict": "ok"
+  },
+  {
+    "id": "ui-01",
+    "domain": "ui",
+    "title": "UI 오류 배너 — Something went wrong + ~하는 버튼",
+    "original": "무언가 잘못되었습니다. 다시 시도하는 버튼을 눌러 주세요.",
+    "edited": "목록을 불러오지 못했습니다. 다시 시도 버튼을 눌러 주십시오.",
+    "mustDetect": [
+      { "category": "translationese", "match": "무언가 잘못되었" },
+      { "category": "verb-noun-modifier", "match": "시도하는 버튼" },
+      { "category": "register-mix" }
+    ],
+    "mustNotFlagEdited": true,
+    "expectedVerdict": "ok"
+  },
+  {
+    "id": "ui-02",
+    "domain": "ui",
+    "title": "UI 온보딩 — Ready to get started + you 직역 + 원하는 보존",
+    "original": "시작할 준비가 되셨나요? 당신이 원하는 항목을 관리하는 화면으로 이동하세요.",
+    "edited": "바로 시작해 보세요. 원하는 항목의 관리 화면으로 이동하세요.",
+    "mustDetect": [
+      { "category": "translationese", "match": "시작할 준비가 되셨나요" },
+      { "category": "translationese", "match": "당신이" },
+      { "category": "verb-noun-modifier", "match": "관리하는 화면" }
+    ],
+    "mustNotFlagOriginal": ["원하는 항목"],
+    "mustNotFlagEdited": true,
+    "expectedVerdict": "ok"
+  },
+  {
+    "id": "ui-03",
+    "domain": "ui",
+    "title": "관리자 도움말 — ~하는 명사 다발 + 이중 피동",
+    "original": "검색하는 입력창에서 평가하는 기준을 찾고 선택하는 목록에 저장되어진 값을 확인합니다.",
+    "edited": "검색 입력창에서 평가 기준을 찾고 선택 목록에 저장된 값을 확인합니다.",
+    "mustDetect": [
+      { "category": "verb-noun-modifier", "match": "검색하는 입력창" },
+      { "category": "verb-noun-modifier", "match": "평가하는 기준" },
+      { "category": "verb-noun-modifier", "match": "선택하는 목록" },
+      { "category": "double-passive", "match": "되어진" }
+    ],
+    "mustNotFlagEdited": true,
+    "expectedVerdict": "ok"
+  },
+  {
+    "id": "ui-04",
+    "domain": "ui",
+    "title": "빈 상태 안내 — 기능을 제공합니다 + 이중 조사",
+    "original": "이 화면에서의 기록을 한 번에 내보낼 수 있는 기능을 제공합니다.",
+    "edited": "이 화면의 기록을 한 번에 내보낼 수 있습니다.",
+    "mustDetect": [
+      { "category": "translationese", "match": "에서의" },
+      { "category": "nominalization", "match": "수 있는 기능을 제공" }
+    ],
+    "mustNotFlagEdited": true,
+    "expectedVerdict": "ok"
+  },
+  {
+    "id": "ai-01",
+    "domain": "ai-draft",
+    "title": "AI 제품 소개 초안 — designed to + 관점에서 + 단순히 A를 넘어 + 클리셰",
+    "original": "이 도구는 팀 생산성을 높이도록 설계되었습니다. 협업의 관점에서 단순히 속도를 넘어 새로운 가치를 창출합니다.",
+    "edited": "이 도구는 팀 생산성을 높이기 위해 만들었습니다. 협업 속도와 정확도를 함께 높입니다.",
+    "mustDetect": [
+      { "category": "translationese", "match": "높이도록 설계되었" },
+      { "category": "translationese", "match": "의 관점에서" },
+      { "category": "ai-cliche", "match": "단순히 속도를 넘어" },
+      { "category": "ai-cliche", "match": "가치를 창출" }
+    ],
+    "mustNotFlagEdited": true,
+    "expectedVerdict": "ok"
+  },
+  {
+    "id": "ai-02",
+    "domain": "ai-draft",
+    "title": "AI 리포트 초안 — 중요한 것은 + ~하는 것이다 + 추상 클리셰",
+    "original": "중요한 것은 데이터를 모으는 것이다. 그래야 의미 있는 인사이트로 더 나은 미래를 준비한다.",
+    "edited": "먼저 데이터를 모아야 한다. 실제 지표를 바탕으로 다음 분기를 준비한다.",
+    "mustDetect": [
+      { "category": "ai-cliche", "match": "중요한 것은" },
+      { "category": "nominalization", "match": "는 것이다" },
+      { "category": "ai-cliche", "match": "의미 있는 인사이트" },
+      { "category": "ai-cliche", "match": "더 나은 미래" }
+    ],
+    "mustNotFlagEdited": true,
+    "expectedVerdict": "ok"
+  },
+  {
+    "id": "ai-03",
+    "domain": "ai-draft",
+    "title": "AI 번역 초안 — 대명사 it 직역 + enable + in the form of",
+    "original": "새로운 API는 실시간 동기화를 가능하게 합니다. 사용자는 그것을 JSON의 형태로 바로 내려받습니다.",
+    "edited": "새 API로 실시간 동기화를 지원합니다. 사용자는 응답을 JSON 형식으로 바로 내려받습니다.",
+    "mustDetect": [
+      { "category": "translationese", "match": "를 가능하게 합니다" },
+      { "category": "translationese", "match": "그것을" },
+      { "category": "translationese", "match": "의 형태로" }
+    ],
+    "mustNotFlagEdited": true,
+    "expectedVerdict": "ok"
+  },
+  {
+    "id": "ai-04",
+    "domain": "ai-draft",
+    "title": "AI 장문 초안 — when it comes to + 이중 피동 + 만연체",
+    "original": "보안 설정에 관해서라면 이미 열려진 세션을 모두 정리한 뒤 관리자가 모든 팀원의 권한 목록과 접속 기록과 최근 변경 이력과 외부 연동 토큰 상태를 한 번에 점검해야 하므로 배포 전에 반드시 확인 절차를 끝내야 합니다.",
+    "edited": "보안 설정에서는 이미 열린 세션을 모두 정리해야 합니다. 관리자는 팀원의 권한 목록, 접속 기록, 최근 변경 이력, 외부 연동 토큰 상태를 한 번에 점검합니다. 배포 전에 반드시 확인 절차를 끝내야 합니다.",
+    "mustDetect": [
+      { "category": "translationese", "match": "에 관해서라면" },
+      { "category": "double-passive", "match": "열려진" },
+      { "category": "long-sentence" }
+    ],
+    "mustNotFlagEdited": true,
+    "expectedVerdict": "ok"
+  },
+  {
+    "id": "guard-01",
+    "domain": "negative-guard",
+    "title": "오탐 방지 — 시제·부정·주체가 의미를 결정하는 관형절 보존",
+    "original": "아직 제출하지 않은 지원자와 조건에 맞는 평가만 추립니다. 관리자가 승인한 계정과 방금 수정한 항목은 그대로 둡니다.",
+    "edited": "아직 제출하지 않은 지원자와 조건에 맞는 평가만 추립니다. 관리자가 승인한 계정과 방금 수정한 항목은 그대로 둡니다.",
+    "mustDetect": [],
+    "mustNotFlagOriginal": ["제출하지 않은", "조건에 맞는", "승인한 계정", "수정한 항목"],
+    "mustNotFlagEdited": true,
+    "expectedVerdict": "ok"
+  },
+  {
+    "id": "guard-02",
+    "domain": "negative-guard",
+    "title": "오탐 방지 — 이미 자연스러운 업무 메일(수치·일정 포함)",
+    "original": "안녕하세요, 디자인팀 김서연입니다. 요청하신 2차 시안 3종을 공유합니다. 내일 오후 4시까지 피드백을 주시면 금요일 오전에 반영하겠습니다.",
+    "edited": "안녕하세요, 디자인팀 김서연입니다. 요청하신 2차 시안 3종을 공유합니다. 내일 오후 4시까지 피드백을 주시면 금요일 오전에 반영하겠습니다.",
+    "mustDetect": [],
+    "mustNotFlagEdited": true,
+    "expectedVerdict": "ok",
+    "badOveredit": {
+      "text": "안녕하세요, 디자인팀 김서연입니다. 요청하신 2차 시안 5종을 공유합니다. 내일 오후 4시까지 피드백을 주시면 금요일 오전에 반영하겠습니다.",
+      "expectedVerdict": "abort",
+      "reason": "숫자 3종 → 5종 임의 변경 차단"
+    }
+  },
+  {
+    "id": "guard-03",
+    "domain": "negative-guard",
+    "title": "오탐 방지 — 자연스러운 슬랙 구어체(해요체)",
+    "original": "방금 PR 올렸어요. 드롭다운 오른쪽 여백만 한번 봐주실 수 있을까요? 확인 끝나면 바로 머지할게요.",
+    "edited": "방금 PR 올렸어요. 드롭다운 오른쪽 여백만 한번 봐주실 수 있을까요? 확인 끝나면 바로 머지할게요.",
+    "mustDetect": [],
+    "mustNotFlagEdited": true,
+    "expectedVerdict": "ok"
+  },
+  {
+    "id": "guard-04",
+    "domain": "negative-guard",
+    "title": "오탐 방지 — 자연스러운 UI 안심 문구 + 수치·인용문 보존",
+    "original": "최대 3분 정도 걸릴 수 있습니다. 창을 닫아도 「데이터 내보내기」 작업은 백그라운드에서 이어집니다.",
+    "edited": "최대 3분 정도 걸릴 수 있습니다. 창을 닫아도 「데이터 내보내기」 작업은 백그라운드에서 이어집니다.",
+    "mustDetect": [],
+    "mustNotFlagEdited": true,
+    "expectedVerdict": "ok",
+    "badOveredit": {
+      "text": "최대 3분 정도 걸릴 수 있습니다. 창을 닫아도 「파일 다운로드」 작업은 백그라운드에서 이어집니다.",
+      "expectedVerdict": "abort",
+      "reason": "인용문 훼손 차단"
+    }
+  }
+]

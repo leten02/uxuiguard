@@ -4,6 +4,7 @@ import path from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {root} from '../src/core.js';
 import {checkKoreanText,compareKoreanEdit,classifyRegister} from '../src/word.js';
+import {runKoreanWordEval} from '../scripts/eval-word.js';
 
 const cli=(...args)=>spawnSync(process.execPath,[path.join(root,'src/cli.js'),...args],{encoding:'utf8'});
 
@@ -38,7 +39,7 @@ test('detects English literal translationese patterns and keeps natural Korean c
  const trans=res.issues.filter(i=>i.category==='translationese');
  const labels=new Set(trans.map(i=>i.label));
  for(const expected of [
-  '2인칭 직역(당신)',
+  '2인칭·대명사 직역(you/it)',
   '수동태·설계 직역(by/designed to)',
   '사역·허용 직역(allow/enable)',
   '의무·당부 직역(need to/make sure)',
@@ -114,4 +115,13 @@ test('CLI word-check, word-compare, and mcp-config work offline',()=>{
  const cfgJson=JSON.parse(cfg.stdout);
  assert.ok(cfgJson.claudeCodeNpx.mcpServers.uxuiguard.args.includes('mcp'));
  assert.match(cfgJson.codexToml,/\[mcp_servers\.uxuiguard\]/);
+});
+
+test('20-case Korean word eval benchmark passes with 100% recall, 0 false positives, and full fidelity',()=>{
+ const report=runKoreanWordEval();
+ assert.equal(report.totalCases,20);
+ assert.equal(report.failedCases,0,'eval failures: '+JSON.stringify(report.results.filter(r=>!r.passed),null,2));
+ assert.equal(report.recall,100);
+ assert.equal(report.falsePositives,0);
+ assert.equal(report.trapCaught,report.trapTotal);
 });

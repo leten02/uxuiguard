@@ -61,9 +61,9 @@ const RULES = [
  },
  {
   category: 'translationese',
-  label: '2인칭 직역(당신)',
-  regex: /당신(?:의|이|을|은|에게)(?=\s|$)/g,
-  suggestion: '영어 you/your 직역투입니다. 생략하거나 문맥에 맞는 명사(내, 계정, 팀 등)로 바꿔 보세요.'
+  label: '2인칭·대명사 직역(you/it)',
+  regex: /(?:(?<![가-힣])당신(?:의|이|을|은|에게)(?=\s|$)|(?<![가-힣])그것(?:을|은|이|의)(?=\s|$))/g,
+  suggestion: '영어 you/your/it 직역투입니다. 생략하거나 문맥에 맞는 구체 명사(내, 계정, 응답 등)로 바꿔 보세요.'
  },
  {
   category: 'translationese',
@@ -74,13 +74,13 @@ const RULES = [
  {
   category: 'translationese',
   label: '수동태·설계 직역(by/designed to)',
-  regex: /(?:에\s*의해(?:서)?(?=\s|$)|에\s*의한(?=\s|$)|하도록\s*설계(?:되었|됐|된)|하기\s*위해\s*설계(?:되었|됐|된))/g,
+  regex: /(?:에\s*의해(?:서)?(?=\s|$)|에\s*의한(?=\s|$)|[가-힣]+도록\s*설계(?:되었|됐|된)|하기\s*위해\s*설계(?:되었|됐|된))/g,
   suggestion: '영어 수동태 직역투입니다. 능동 주어(~이/가 ~했습니다)나 "~을 위해 만들었습니다"로 풀어 보세요.'
  },
  {
   category: 'translationese',
   label: '의무·당부 직역(need to/make sure)',
-  regex: /(?:할\s*필요가\s*있(?:습니다|어요|다)|할\s*것이\s*요구(?:됩니다|돼요|된다)|(?:이|가)\s*요구(?:됩니다|돼요|된다)|하는\s*것을\s*잊지\s*마(?:세요|십시오)|(?:하도록|하는\s*것을)\s*확실히\s*하(?:세요|십시오))/g,
+  regex: /(?:할\s*것이\s*요구(?:됩니다|돼요|된다)|(?:이|가)\s*요구(?:됩니다|돼요|된다)|하는\s*것을\s*잊지\s*마(?:세요|십시오)|(?:하도록|하는\s*것을)\s*확실히\s*하(?:세요|십시오))/g,
   suggestion: '영어 need to/make sure 직역투입니다. "~해야 합니다", "~이 필요합니다", "~을 꼭 확인해 주세요"로 간결히 쓰세요.'
  },
  {
@@ -92,7 +92,7 @@ const RULES = [
  {
   category: 'translationese',
   label: '전치사·접속 직역',
-  regex: /(?:에\s*관해서라면|에\s*관한\s*한|라는\s*사실\s*때문에|의\s*관점에서(?=\s|$)|의\s*형태로(?=\s|$))/g,
+  regex: /(?:에\s*관해서라면|에\s*관한\s*한|(?:라는|다는|한다는)\s*사실\s*때문에|의\s*관점에서(?=\s|$)|의\s*형태로(?=\s|$))/g,
   suggestion: '영어 전치사구 직역투입니다. "~에서는", "~때문에", "~면에서", "~형식으로"처럼 짧게 줄여 보세요.'
  },
  {
@@ -110,7 +110,7 @@ const RULES = [
  {
   category: 'nominalization',
   label: '형식명사/군더더기 서술',
-  regex: /(?:(?:하는|되는|이라는)\s*것(?:이다|입니다|이에요|은|이|을)|할\s*수\s*있는\s*기능을\s*제공)/g,
+  regex: /(?:[가-힣]+는\s*것(?:이다|입니다|이에요)|(?:하는|되는|이라는)\s*것(?:은|이|을)\s*가능(?:합니다|해요|하다)|(?:하는|되는)\s*것이\s*가능(?:합니다|해요|하다)|수\s*있는\s*기능을\s*제공)/g,
   suggestion: '명사화 구문을 풀고 핵심 동사로 바로 서술해 보세요.'
  },
  {
@@ -189,6 +189,21 @@ export function checkKoreanText(text) {
    line: lineNumberAt(input, m.index),
    suggestion: `군더더기 관형절입니다. 의미가 유지되면 '${stem} ${noun}'(명사+명사)로 줄여 보세요.`
   });
+ }
+
+ // 1b. `-(으)ㄹ 필요가 있습니다` (general Korean verb conjugation for English "need to")
+ for (const m of input.matchAll(/([가-힣]+)\s+필요가\s*있(?:습니다|어요|다)/g)) {
+  const stem = m[1];
+  const lastCode = stem.charCodeAt(stem.length - 1);
+  if (lastCode >= 0xac00 && lastCode <= 0xd7a3 && (lastCode - 0xac00) % 28 === 8) {
+   issues.push({
+    category: 'translationese',
+    label: '의무·당부 직역(need to/make sure)',
+    match: m[0],
+    line: lineNumberAt(input, m.index),
+    suggestion: '영어 need to 직역투입니다. "~해야 합니다" 또는 "~이 필요합니다"로 줄여 보세요.'
+   });
+  }
  }
 
  // 2. Pattern rules
@@ -349,9 +364,12 @@ export function compareKoreanEdit(original, edited, { allowRegisterShift = false
   }
  }
 
- // 3. Register lock
+ // 3. Register lock (resolving an original register-mix into one of its present registers is valid)
  const coreRegs = new Set(['합쇼체', '해요체', '한다체']);
- if (!allowRegisterShift && coreRegs.has(beforeCheck.dominantRegister) && coreRegs.has(afterCheck.dominantRegister) && beforeCheck.dominantRegister !== afterCheck.dominantRegister) {
+ const origHadMix = beforeCheck.issues.some(i => i.category === 'register-mix');
+ const afterHasMix = afterCheck.issues.some(i => i.category === 'register-mix');
+ const resolvedMixCleanly = origHadMix && !afterHasMix && (beforeCheck.registerCounts[afterCheck.dominantRegister] || 0) > 0;
+ if (!allowRegisterShift && !resolvedMixCleanly && coreRegs.has(beforeCheck.dominantRegister) && coreRegs.has(afterCheck.dominantRegister) && beforeCheck.dominantRegister !== afterCheck.dominantRegister) {
   issues.push({
    code: 'register-flipped',
    severity: 'abort',
@@ -359,9 +377,11 @@ export function compareKoreanEdit(original, edited, { allowRegisterShift = false
   });
  }
 
- // 4. Over-editing & bloat checks (short 1-line UI copy allows tighter trimming without false warnings)
- const warnLimit = origNorm.length < 40 ? 0.45 : 0.35;
- const abortLimit = origNorm.length < 40 ? 0.65 : 0.55;
+ // 4. Over-editing & bloat checks (short 1-line UI copy and multi-defect fixes get proportional allowance)
+ const resolvedCount = Math.max(0, beforeCheck.issueCount - afterCheck.issueCount);
+ const fixBonus = afterCheck.issueCount === 0 && resolvedCount >= 2 ? Math.min(0.2, resolvedCount * 0.06) : 0;
+ const warnLimit = (origNorm.length < 40 ? 0.45 : 0.35) + fixBonus;
+ const abortLimit = (origNorm.length < 40 ? 0.65 : 0.55) + fixBonus;
  if (changeRate > abortLimit) {
   issues.push({ code: 'over-edited', severity: 'abort', message: `변경률이 과도함(${Math.round(changeRate * 100)}%). 최소 편집 범위를 넘어 재작성되었습니다.` });
  } else if (changeRate > warnLimit) {
