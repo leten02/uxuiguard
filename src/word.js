@@ -91,6 +91,12 @@ const RULES = [
  },
  {
   category: 'translationese',
+  label: '번역체 접속부사',
+  regex: /(?<![가-힣])(?:결과적으로|이에\s*따라서|이에\s*따라|그럼에도\s*불구하고|궁극적으로|결론적으로|본질적으로)(?=[,\s]|$)/g,
+  suggestion: '영어 번역체 접속부사입니다. 빼고 바로 핵심 문장을 쓰거나 "그래서/하지만"처럼 짧게 줄여 보세요.'
+ },
+ {
+  category: 'translationese',
   label: '전치사·접속 직역',
   regex: /(?:에\s*관해서라면|에\s*관한\s*한|(?:라는|다는|한다는)\s*사실\s*때문에|의\s*관점에서(?=\s|$)|의\s*형태로(?=\s|$))/g,
   suggestion: '영어 전치사구 직역투입니다. "~에서는", "~때문에", "~면에서", "~형식으로"처럼 짧게 줄여 보세요.'
@@ -118,6 +124,12 @@ const RULES = [
   label: 'AI 상투적 강조·과장·추상 슬로건',
   regex: /(?:중요한\s*것은|주목해야\s*할\s*점은|핵심은\s*바로|단순히\s+[^.\n]{1,24}\s+넘어|혁신적|획기적|압도적|전례\s*없는|의미\s*있는\s*인사이트|새로운\s*가능성|가능성을\s*발견|가치를\s*창출|경험을\s*선사|더\s*나은\s*미래)/g,
   suggestion: '추상적 강조나 마케팅 슬로건 대신 확인된 사실과 구체적 행동으로 바로 쓰세요.'
+ },
+ {
+  category: 'vague-claim',
+  label: '추상적·두루뭉술한 표현',
+  regex: /(?:위해\s*노력(?:했|하였|하고)|노력을\s*(?:했|하였|기울였|다했)|긍정적인\s*(?:성과|결과|영향|변화|피드백)|역량을\s*(?:기를|키울|향상시킬|강화할)\s*수\s*있|역량을\s*(?:길렀|키웠|강화했)|(?:다양한|여러|많은|값진|소중한)\s*경험을\s*(?:했|하였|쌓았|얻었|할\s*수\s*있)|큰\s*도움이\s*(?:되었|됐)|많은\s*것을\s*(?:배웠|느꼈|깨달았))/g,
+  suggestion: '추상적인 서술입니다. 없던 수치를 지어내지 말고, 실제 한 행동과 확인된 변화·수치를 구체적으로 적어 보세요.'
  }
 ];
 
@@ -235,6 +247,25 @@ export function checkKoreanText(text) {
     suggestion: `한 문장이 깁니다(${cleanLen}자, ${eojeolCount}어절). 두 문장으로 나누거나 군더더기를 덜어 보세요.`
    });
   }
+  const withoutNumCommas = s.replace(/\d,\d/g, '00');
+  const commaCount = (withoutNumCommas.match(/[,，]/g) || []).length;
+  if (commaCount >= 3) {
+   const segs = withoutNumCommas.split(/[,，]/).map(p => p.trim()).filter(Boolean);
+   const nonFinal = segs.slice(0, -1);
+   const clauseLike = nonFinal.filter(seg =>
+    /(?:고|며|지만|는데|면서|므로|어서|아서|해서|니까|라면|으면|다면|위해|통해|따라|뒤|후|결과|경우)$/.test(seg) ||
+    seg.replace(/\s+/g, '').length >= 14
+   );
+   if (clauseLike.length >= 2) {
+    issues.push({
+     category: 'comma-overload',
+     label: '한 문장 쉼표 과다(3개 이상)',
+     match: s.length > 48 ? s.slice(0, 48) + '…' : s,
+     line: lineNumberAt(input, Math.max(0, input.indexOf(s))),
+     suggestion: `한 문장에 쉼표가 ${commaCount}개 들어 있습니다. 절이 길어졌으니 두 문장 이상으로 짧게 끊어 보세요.`
+    });
+   }
+  }
  }
 
  const ranked = Object.entries(registerCounts).filter(([, c]) => c > 0).sort((a, b) => b[1] - a[1]);
@@ -259,7 +290,9 @@ export function checkKoreanText(text) {
   'double-passive': 9,
   'nominalization': 5,
   'ai-cliche': 8,
+  'vague-claim': 6,
   'long-sentence': 6,
+  'comma-overload': 6,
   'register-mix': 14
  };
  const totalPenalty = issues.reduce((acc, it) => acc + (penalties[it.category] || 5), 0);

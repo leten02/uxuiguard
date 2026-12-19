@@ -117,9 +117,9 @@ test('CLI word-check, word-compare, and mcp-config work offline',()=>{
  assert.match(cfgJson.codexToml,/\[mcp_servers\.uxuiguard\]/);
 });
 
-test('20-case Korean word eval benchmark passes with 100% recall, 0 false positives, and full fidelity',()=>{
+test('24-case Korean word eval benchmark passes with 100% recall, 0 false positives, and full fidelity',()=>{
  const report=runKoreanWordEval();
- assert.equal(report.totalCases,20);
+ assert.equal(report.totalCases,24);
  assert.equal(report.failedCases,0,'eval failures: '+JSON.stringify(report.results.filter(r=>!r.passed),null,2));
  assert.equal(report.recall,100);
  assert.equal(report.falsePositives,0);

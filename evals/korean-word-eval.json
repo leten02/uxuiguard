@@ -281,5 +281,62 @@
       "expectedVerdict": "abort",
       "reason": "인용문 훼손 차단"
     }
+  },
+  {
+    "id": "resume-01",
+    "domain": "resume",
+    "title": "자소서 — 번역체 접속부사(결과적으로·이에 따라서·그럼에도 불구하고) 제거",
+    "original": "초기 이탈률이 높았습니다. 이에 따라서 온보딩 화면을 개편했습니다. 그럼에도 불구하고 전환이 더뎠고, 결과적으로 버튼 위치를 상단으로 옮겼습니다.",
+    "edited": "초기 이탈률이 높아 온보딩 화면을 개편했습니다. 하지만 전환이 더뎌 버튼 위치를 상단으로 옮겼습니다.",
+    "mustDetect": [
+      { "category": "translationese", "match": "이에 따라서" },
+      { "category": "translationese", "match": "그럼에도 불구하고" },
+      { "category": "translationese", "match": "결과적으로" }
+    ],
+    "mustNotFlagEdited": true,
+    "expectedVerdict": "ok"
+  },
+  {
+    "id": "resume-02",
+    "domain": "resume",
+    "title": "자소서 — 한 문장 쉼표 3개 이상 만연체 끊기",
+    "original": "회원가입 이탈 구간을 분석했고, 온보딩 문구를 단순화했으며, 추천 콘텐츠를 배치했고, 상단 버튼 위치도 조정했습니다.",
+    "edited": "회원가입 이탈 구간을 분석해 온보딩 문구를 단순화했습니다. 추천 콘텐츠를 배치하고 상단 버튼 위치도 조정했습니다.",
+    "mustDetect": [
+      { "category": "comma-overload" }
+    ],
+    "mustNotFlagEdited": true,
+    "expectedVerdict": "ok"
+  },
+  {
+    "id": "resume-03",
+    "domain": "resume",
+    "title": "자소서 — 추상·두루뭉술 표현 탐지 및 임의 수치 창작(할루시네이션) 차단",
+    "original": "서비스 개선을 위해 노력했고, 이를 통해 문제 해결 역량을 기를 수 있었습니다. 결과적으로 긍정적인 성과를 얻었습니다.",
+    "edited": "서비스 개선을 진행하며 문제 해결 과정을 익혔습니다. 성과를 얻었습니다.",
+    "mustDetect": [
+      { "category": "vague-claim", "match": "위해 노력했" },
+      { "category": "translationese", "match": "를 통해" },
+      { "category": "vague-claim", "match": "역량을 기를 수 있" },
+      { "category": "translationese", "match": "결과적으로" },
+      { "category": "vague-claim", "match": "긍정적인 성과" }
+    ],
+    "mustNotFlagEdited": true,
+    "expectedVerdict": "ok",
+    "badOveredit": {
+      "text": "초기 화면에 추천 콘텐츠를 노출하고 CTA 버튼 위치를 상단으로 재배치해 핵심 기능 도달률을 18% 개선했습니다.",
+      "expectedVerdict": "abort",
+      "reason": "원문에 없던 수치(18%) 및 경험 임의 창작 차단"
+    }
+  },
+  {
+    "id": "guard-05",
+    "domain": "negative-guard",
+    "title": "오탐 방지 — 짧은 명사 열거 쉼표 3개+ & 구체 행동·수치가 있는 자소서 문장",
+    "original": "회원가입 이후 이탈 구간을 분석해 온보딩 단계의 다음 행동이 명확하지 않다는 점을 확인했습니다. 초기 화면에 추천 콘텐츠, 검색바, 필터, 상단 CTA 버튼을 배치했고 그 결과 핵심 기능 도달률을 18% 높였습니다.",
+    "edited": "회원가입 이후 이탈 구간을 분석해 온보딩 단계의 다음 행동이 명확하지 않다는 점을 확인했습니다. 초기 화면에 추천 콘텐츠, 검색바, 필터, 상단 CTA 버튼을 배치했고 그 결과 핵심 기능 도달률을 18% 높였습니다.",
+    "mustDetect": [],
+    "mustNotFlagEdited": true,
+    "expectedVerdict": "ok"
   }
 ]
