@@ -338,5 +338,56 @@
     "mustDetect": [],
     "mustNotFlagEdited": true,
     "expectedVerdict": "ok"
+  },
+  {
+    "id": "qa-01",
+    "domain": "copy-qa",
+    "title": "화면 카피 QA — 영문 약어 뒤 조사 띄어쓰기 + 모달 내 어미 혼용",
+    "original": "내보낸 PDF 는 메신저 대화에 붙일 수 있습니다. 페이지를 더 고치면 다시 내보내 주세요.",
+    "edited": "내보낸 PDF는 메신저 대화에 붙일 수 있어요. 페이지를 더 고치면 다시 내보내 주세요.",
+    "mustDetect": [
+      { "category": "particle-spacing", "match": "PDF 는" },
+      { "category": "register-mix" }
+    ],
+    "mustNotFlagEdited": true,
+    "expectedVerdict": "ok"
+  },
+  {
+    "id": "qa-02",
+    "domain": "copy-qa",
+    "title": "화면 카피 QA — 겹말 중복(키보드 Esc 키·약 3분 정도·다시 재시도)",
+    "original": "키보드 Esc 키를 누른 뒤 약 3분 정도 기다렸다가 다시 재시도하세요.",
+    "edited": "Esc 키를 누른 뒤 3분 정도 기다렸다가 다시 시도하세요.",
+    "mustDetect": [
+      { "category": "redundancy", "match": "키보드 Esc 키" },
+      { "category": "redundancy", "match": "약 3분 정도" },
+      { "category": "redundancy", "match": "다시 재시도" }
+    ],
+    "mustNotFlagEdited": true,
+    "expectedVerdict": "ok"
+  },
+  {
+    "id": "qa-03",
+    "domain": "copy-qa",
+    "title": "화면 카피 QA — 개발자 구현 말투(코드로 셉니다) + 구어 축약(보내 주신 거)",
+    "original": "보내 주신 거 잘 받았어요. 인원수는 코드로 셉니다.",
+    "edited": "보내 주신 내용 잘 받았어요. 인원수는 자동으로 집계해요.",
+    "mustDetect": [
+      { "category": "dev-jargon-ui", "match": "보내 주신 거" },
+      { "category": "dev-jargon-ui", "match": "코드로 셉니다" },
+      { "category": "register-mix" }
+    ],
+    "mustNotFlagEdited": true,
+    "expectedVerdict": "ok"
+  },
+  {
+    "id": "guard-06",
+    "domain": "negative-guard",
+    "title": "오탐 방지 — 정상 영문 약어+명사, 단일 키 표기, 자연스러운 안내 문구",
+    "original": "PDF 파일과 API 문서를 확인합니다. Esc 키로 창을 닫고 3분 정도 기다립니다.",
+    "edited": "PDF 파일과 API 문서를 확인합니다. Esc 키로 창을 닫고 3분 정도 기다립니다.",
+    "mustDetect": [],
+    "mustNotFlagEdited": true,
+    "expectedVerdict": "ok"
   }
 ]
