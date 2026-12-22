@@ -42,8 +42,6 @@ Claude Code plugin marketplace (`.claude-plugin/marketplace.json` & `.mcp.json` 
 /plugin install uxuiguard@uxuiguard
 ```
 
-*(Before npm publication, you can run directly via GitHub: `npx github:leten02/uxuiguard scan --out DESIGN.md`.)*
-
 ---
 
 ## Why `UXUIGuard`?
@@ -53,7 +51,7 @@ Claude Code plugin marketplace (`.claude-plugin/marketplace.json` & `.mcp.json` 
 | **`DESIGN.md` Scanner & Generator** | `npx uxuiguard scan --out DESIGN.md` extracts your project's real CSS variables, colors, fonts, radii, and stack into a standard 11-section `DESIGN.md`, while flagging `<select>` right padding, `<textarea>` `//` resize slop, thick-bordered pastel boxes (`border-2` + `bg-*-50`), missing `:focus-visible`, and Korean copy defects at `file:line`. |
 | **5 Role-Split Subagents** | Separates read-only auditors (`design-bridge`, `ux-microcopy-reviewer`, `accessibility-tester`) from writers (`design-lead`, `ui-fixer`) with Codex `sandbox_mode` (`read-only` / `workspace-write`) and `model_reasoning_effort`. |
 | **Visual Eye Pass (Anti-AI-Slop)** | Concrete screenshot checks: `<select>` padding (`>= 36px`), table `<textarea>` `//` grips & pill box-in-box, thick borders + nested pastel callout boxes, `<nav>` slogan hygiene, logo breathing room, `44px` touch targets, and mobile overflow. |
-| **Korean `design-word` + Offline Checker** | Trims awkward `~하는 명사` modifiers (`저장하는 버튼` → `저장 버튼`), translationese, double passives, and mixed honorifics (`해요체`/`합쇼체`), then verifies edits in deterministic local code (`word-check` / `word-compare`) — **0 bytes sent externally**. |
+| **Korean `design-word` + Offline Checker** | Trims `~하는/~드리는 명사` modifiers, English literal translationese, inanimate `-들` plurals, Oxford commas, 3+ comma run-ons, blame-shifting UI errors, and vague claims, with 2-pass self-critique, 7-point screen copy QA, and a 32-case offline eval (`pnpm eval:word`) — **0 bytes sent externally**. |
 | **Safe Hash-Tracked Lifecycle** | `init`, `update`, `status`, and `uninstall` track SHA-256 hashes in `.design-lead/manifest.json`, refuse symlink escapes, and never overwrite user-edited files. |
 
 ---
@@ -73,7 +71,7 @@ Fixed semantic controls, keyboard skip-link, dialog focus return, WCAG AA contra
 ### 2 Skills (kept short & intuitive in `.claude/skills/` & `.agents/skills/`)
 
 - **`/design-lead`** (`$design-lead` in Codex): Evidence-first UI review, `DESIGN.md` alignment, Visual Eye Pass, and implementation workflow.
-- **`/design-word`** (`$design-word` in Codex): Standalone Korean copy/writing editor (`~하는 명사 → 명사+명사`, register lock, translationese & double-passive cleanup, fact/number/quote preservation).
+- **`/design-word`** (`$design-word` in Codex): Standalone Korean writing editor & 7-point screen/scenario UX copy QA (`~하는/~드리는 명사`, English literal translationese, KatFishNet comma/plural patterns, 2-pass self-critique, fact/number/quote preservation).
 
 ### 5 Subagents (`.claude/agents/*.md` & `.codex/agents/*.toml`)
 
@@ -142,6 +140,7 @@ uxuiguard validate
 
 ```sh
 pnpm test
+pnpm eval:word
 pnpm validate
 pnpm --dir examples/react-review build
 pnpm --dir examples/react-review test

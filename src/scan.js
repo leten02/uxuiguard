@@ -133,10 +133,17 @@ export function scanProject(targetDir = process.cwd()) {
   }
 
   // 2. Check <textarea> without resize-none (AI slop resize grip)
+  const localStyleBlock = (text.match(/<style\b[^>]*>([\s\S]*?)<\/style>/gi) || []).join('\n');
+  const localTextareaNoResize = /textarea[^{]*\{[^}]*resize\s*:\s*none/i.test(localStyleBlock);
   for (const m of text.matchAll(/<textarea\b([^>]*)>/gi)) {
    const attrs = m[1] || '';
    const inlineNoResize = /resize-none|resize:\s*['"]?none/.test(attrs);
-   if (!cssTextareaNoResize && !inlineNoResize) {
+   const classMatch = attrs.match(/class(?:Name)?\s*=\s*["']([^"']+)["']/);
+   const classHasNoResize = Boolean(
+    classMatch && localStyleBlock &&
+    classMatch[1].split(/\s+/).some(cls => cls && new RegExp(`\\.${cls.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[^{]*\\{[^}]*resize\\s*:\\s*none`, 'i').test(localStyleBlock))
+   );
+   if (!cssTextareaNoResize && !localTextareaNoResize && !inlineNoResize && !classHasNoResize) {
     findings.push({
      severity: 'P2',
      code: 'textarea-resize-slop',

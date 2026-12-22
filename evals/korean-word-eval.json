@@ -83,7 +83,7 @@
     "edited": "현재 브랜치 설정으로 자동 빌드를 바로 실행할 수 있습니다. 오류 로그가 뜨면 즉시 대응합니다.",
     "mustDetect": [
       { "category": "translationese", "match": "당신의" },
-      { "category": "translationese", "match": "할 수 있게 해 줍니다" },
+      { "category": "translationese", "match": "수 있게 해 줍니다" },
       { "category": "translationese", "match": "조치를 취합니다" }
     ],
     "mustNotFlagEdited": true,
@@ -386,6 +386,60 @@
     "title": "오탐 방지 — 정상 영문 약어+명사, 단일 키 표기, 자연스러운 안내 문구",
     "original": "PDF 파일과 API 문서를 확인합니다. Esc 키로 창을 닫고 3분 정도 기다립니다.",
     "edited": "PDF 파일과 API 문서를 확인합니다. Esc 키로 창을 닫고 3분 정도 기다립니다.",
+    "mustDetect": [],
+    "mustNotFlagEdited": true,
+    "expectedVerdict": "ok"
+  },
+  {
+    "id": "humanize-01",
+    "domain": "humanize",
+    "title": "Humanizer — 무생물 복수(~들) + 옥스퍼드 쉼표 + ~로부터 + 일반 동사 허용 직역",
+    "original": "서버로부터 데이터들과 오류들, 그리고 설정들을 가져와 바로 닫을 수 있게 해 줍니다.",
+    "edited": "서버에서 데이터, 오류, 설정을 가져와 바로 닫을 수 있습니다.",
+    "mustDetect": [
+      { "category": "translationese", "match": "로부터" },
+      { "category": "plural-overuse", "match": "데이터들" },
+      { "category": "plural-overuse", "match": "오류들" },
+      { "category": "plural-overuse", "match": "설정들" },
+      { "category": "oxford-comma", "match": ", 그리고" },
+      { "category": "translationese", "match": "수 있게 해 줍니다" }
+    ],
+    "mustNotFlagEdited": true,
+    "expectedVerdict": "ok"
+  },
+  {
+    "id": "humanize-02",
+    "domain": "humanize",
+    "title": "Humanizer — 영어 최상급 직역(가장 ~ 중 하나) + AI 상투 도입·완곡",
+    "original": "빠르게 변화하는 환경에서 속도는 가장 중요한 기준 중 하나입니다. 이는 핵심 지표라고 할 수 있습니다.",
+    "edited": "서비스 환경에서 속도는 가장 중요한 기준입니다. 이 수치가 핵심 지표입니다.",
+    "mustDetect": [
+      { "category": "ai-cliche", "match": "빠르게 변화하는" },
+      { "category": "translationese", "match": "가장 중요한 기준 중 하나" },
+      { "category": "ai-cliche", "match": "라고 할 수 있습니다" }
+    ],
+    "mustNotFlagEdited": true,
+    "expectedVerdict": "ok"
+  },
+  {
+    "id": "humanize-03",
+    "domain": "humanize",
+    "title": "UX 라이팅 — 사용자 탓(Blame-shifting) 오류 문구 개선",
+    "original": "입력한 이메일이 잘못된 입력입니다. 유효하지 않은 형식이라 저장할 수 없습니다.",
+    "edited": "입력한 이메일을 확인해 주십시오. 이메일 형식에 맞춰야 저장할 수 있습니다.",
+    "mustDetect": [
+      { "category": "ui-blame", "match": "잘못된 입력" },
+      { "category": "ui-blame", "match": "유효하지 않은 형식" }
+    ],
+    "mustNotFlagEdited": true,
+    "expectedVerdict": "ok"
+  },
+  {
+    "id": "guard-07",
+    "domain": "negative-guard",
+    "title": "오탐 방지 — 유생물 복수(팀원들·지원자들) 및 정상 격식체·한자어 문어체 보존",
+    "original": "팀원들과 지원자들의 의견을 수렴하여 평가 기준을 확정했습니다. 세부 일정은 별도 공지로 안내합니다.",
+    "edited": "팀원들과 지원자들의 의견을 수렴하여 평가 기준을 확정했습니다. 세부 일정은 별도 공지로 안내합니다.",
     "mustDetect": [],
     "mustNotFlagEdited": true,
     "expectedVerdict": "ok"

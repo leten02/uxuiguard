@@ -14,7 +14,7 @@ const SUPPORTED_PROTOCOL='2025-03-26';
 export const MCP_TOOLS=[
  {
   name:'korean_word_check',
-  description:'한국어 텍스트에서 ~하는 명사(명사+명사 압축 대상), 번역투, 이중 피동, 형식명사, AI 상투구, 높임/종결체 혼용, 만연체를 오프라인 코드 규칙으로 진단한다.',
+  description:'한국어 텍스트에서 ~하는/~드리는 명사, 영어 직역투·번역체 접속사, 무생물 복수(~들), 옥스퍼드 쉼표, 이중 피동, AI 상투구, 사용자 탓 오류 문구, 추상 표현, 조사 띄어쓰기·겹말, 높임 혼용, 쉼표 과다·만연체를 오프라인 코드 규칙으로 진단한다.',
   inputSchema:{
    type:'object',
    properties:{
