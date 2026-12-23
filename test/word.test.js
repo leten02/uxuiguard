@@ -39,7 +39,7 @@ test('detects English literal translationese patterns and keeps natural Korean c
  const trans=res.issues.filter(i=>i.category==='translationese');
  const labels=new Set(trans.map(i=>i.label));
  for(const expected of [
-  '2인칭·대명사 직역(you/it)',
+  '2인칭·대명사 직역(you/it/she/they)',
   '수동태·설계 직역(by/designed to)',
   '사역·허용 직역(allow/enable)',
   '의무·당부 직역(need to/make sure)',
@@ -117,9 +117,9 @@ test('CLI word-check, word-compare, and mcp-config work offline',()=>{
  assert.match(cfgJson.codexToml,/\[mcp_servers\.uxuiguard\]/);
 });
 
-test('32-case Korean word eval benchmark passes with 100% recall, 0 false positives, and full fidelity',()=>{
+test('36-case Korean word eval benchmark passes with 100% recall, 0 false positives, and full fidelity',()=>{
  const report=runKoreanWordEval();
- assert.equal(report.totalCases,32);
+ assert.equal(report.totalCases,36);
  assert.equal(report.failedCases,0,'eval failures: '+JSON.stringify(report.results.filter(r=>!r.passed),null,2));
  assert.equal(report.recall,100);
  assert.equal(report.falsePositives,0);

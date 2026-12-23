@@ -443,5 +443,57 @@
     "mustDetect": [],
     "mustNotFlagEdited": true,
     "expectedVerdict": "ok"
+  },
+  {
+    "id": "trans-01",
+    "domain": "translationese",
+    "title": "직역투 — 3인칭 대명사(그녀는·그들은) + 일본어투 ~의 경우 + 이중 부정",
+    "original": "초보자의 경우, 그녀는 설정을 바로 바꾸고 그들은 결과를 확인하지 않을 수 없습니다.",
+    "edited": "초보자는 설정을 바로 바꾸고 담당 팀은 결과를 확인해야 합니다.",
+    "mustDetect": [
+      { "category": "translationese", "match": "의 경우" },
+      { "category": "translationese", "match": "그녀는" },
+      { "category": "translationese", "match": "그들은" },
+      { "category": "translationese", "match": "하지 않을 수 없습니다" }
+    ],
+    "mustNotFlagEdited": true,
+    "expectedVerdict": "ok"
+  },
+  {
+    "id": "trans-02",
+    "domain": "translationese",
+    "title": "IT 기술문서 — perform 직역(수행합니다) + 우회 서술(~게 되다)",
+    "original": "시스템은 매일 데이터 백업을 수행합니다. 오류가 생기면 배너가 노출되게 됩니다.",
+    "edited": "시스템은 매일 데이터를 백업합니다. 오류가 생기면 배너가 노출됩니다.",
+    "mustDetect": [
+      { "category": "translationese", "match": "백업을 수행합니다" },
+      { "category": "translationese", "match": "노출되게 됩니다" }
+    ],
+    "mustNotFlagEdited": true,
+    "expectedVerdict": "ok"
+  },
+  {
+    "id": "trans-03",
+    "domain": "translationese",
+    "title": "국립국어원 번역투 — ~에 다름 아니다 + 아무리 ~해도 지나치지 않다 + ~하는 바",
+    "original": "이는 시간 낭비에 다름 아닙니다. 보안은 아무리 강조해도 지나치지 않습니다. 팀이 발표하는 바에 따르면 일정이 앞당겨집니다.",
+    "edited": "이는 시간 낭비일 뿐입니다. 보안은 매우 중요합니다. 팀 발표에 따르면 일정이 앞당겨집니다.",
+    "mustDetect": [
+      { "category": "translationese", "match": "에 다름 아닙니다" },
+      { "category": "translationese", "match": "아무리 강조해도 지나치지 않" },
+      { "category": "translationese", "match": "하는 바에 따르면" }
+    ],
+    "mustNotFlagEdited": true,
+    "expectedVerdict": "ok"
+  },
+  {
+    "id": "guard-08",
+    "domain": "negative-guard",
+    "title": "오탐 방지 — 자연스러운 ~적(구체적·최종적) 및 단일 능동 동사 보존",
+    "original": "구체적인 지표와 최종적인 승인 기준을 바탕으로 매일 데이터를 백업합니다. 초보자는 기본 화면에서 바로 시작합니다.",
+    "edited": "구체적인 지표와 최종적인 승인 기준을 바탕으로 매일 데이터를 백업합니다. 초보자는 기본 화면에서 바로 시작합니다.",
+    "mustDetect": [],
+    "mustNotFlagEdited": true,
+    "expectedVerdict": "ok"
   }
 ]
