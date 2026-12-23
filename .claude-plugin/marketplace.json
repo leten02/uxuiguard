@@ -5,7 +5,7 @@
     "url": "https://github.com/leten02"
   },
   "metadata": {
-    "version": "1.0.0",
+    "version": "1.1.0",
     "description": "UXUIGuard — Evidence-first UX/UI design reviews, AI UI slop detection, DESIGN.md scanner, and offline Korean UX copy QA."
   },
   "plugins": [
@@ -13,7 +13,7 @@
       "name": "uxuiguard",
       "source": "./plugin",
       "description": "5 role-split UX/UI subagents + design-lead & design-word skills + project scanner & offline Korean word-check MCP.",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "category": "design",
       "keywords": [
         "uxuiguard",
