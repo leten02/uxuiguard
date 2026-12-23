@@ -495,5 +495,60 @@
     "mustDetect": [],
     "mustNotFlagEdited": true,
     "expectedVerdict": "ok"
+  },
+  {
+    "id": "report-01",
+    "domain": "report",
+    "title": "보고서 — 관료체(예정에 있음·검토 중에 있음·사료됨·금일/유첨) 압축",
+    "original": "금일 유첨 자료는 검토 중에 있음. 명일 배포할 예정에 있음. 일정 지연은 외부 연동에 기인함. 조정이 필요한 것으로 사료됨.",
+    "edited": "오늘 첨부 자료는 검토 중. 내일 배포 예정. 일정 지연은 외부 연동 때문. 조정이 필요한 것으로 판단됨.",
+    "mustDetect": [
+      { "category": "bureaucratic", "match": "금일" },
+      { "category": "bureaucratic", "match": "유첨" },
+      { "category": "bureaucratic", "match": "검토 중에 있음" },
+      { "category": "bureaucratic", "match": "명일" },
+      { "category": "bureaucratic", "match": "할 예정에 있음" },
+      { "category": "bureaucratic", "match": "에 기인함" },
+      { "category": "bureaucratic", "match": "으로 사료됨" }
+    ],
+    "mustNotFlagEdited": true,
+    "expectedVerdict": "ok"
+  },
+  {
+    "id": "report-02",
+    "domain": "report",
+    "title": "주간보고 — 개조식·문장형 불릿 종결 꼴 혼용 통일",
+    "original": "- 온보딩 화면 개편 완료\n- 결제 오류는 수정 진행 중입니다.\n- QA 일정 확정 예정",
+    "edited": "- 온보딩 화면 개편 완료\n- 결제 오류 수정 진행 중\n- QA 일정 확정 예정",
+    "mustDetect": [
+      { "category": "register-mix", "match": "개조식(2), 문장형(1)" }
+    ],
+    "mustNotFlagEdited": true,
+    "expectedVerdict": "ok"
+  },
+  {
+    "id": "report-03",
+    "domain": "report",
+    "title": "품의서 — 불확실성·예상 수치 보존 및 임의 단정·수치 변경 차단",
+    "original": "개발 일정은 약 2주 소요 예정. 전환율 12% 개선을 목표로 검토 중.",
+    "edited": "개발 일정은 약 2주 소요 예정. 전환율 12% 개선을 목표로 검토 중.",
+    "mustDetect": [],
+    "mustNotFlagEdited": true,
+    "expectedVerdict": "ok",
+    "badOveredit": {
+      "text": "개발 일정은 1주 확정. 전환율 25% 개선 보장.",
+      "expectedVerdict": "abort",
+      "reason": "원문 수치(2주·12%) 임의 변조 차단"
+    }
+  },
+  {
+    "id": "guard-09",
+    "domain": "negative-guard",
+    "title": "오탐 방지 — 깔끔하게 통일된 명사형 개조식 주간보고",
+    "original": "- 로그인 오류 수정 및 배포 완료\n- 검색 필터 우측 여백 개선 진행 중\n- 12/26 QA 일정 확정 예정",
+    "edited": "- 로그인 오류 수정 및 배포 완료\n- 검색 필터 우측 여백 개선 진행 중\n- 12/26 QA 일정 확정 예정",
+    "mustDetect": [],
+    "mustNotFlagEdited": true,
+    "expectedVerdict": "ok"
   }
 ]

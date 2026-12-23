@@ -18,6 +18,7 @@ function payload(dir,provider){const files=new Map(),put=(p,v)=>files.set(p,Buff
  for(const f of ['PATTERNS.md','SAMPLE-REVIEW.md'])put('.design-lead/references/'+f,read(path.join(root,'docs',f)));
  for(const f of ['writing.md','design-md.md'])put('.design-lead/references/'+f,read(path.join(root,'skills/design-lead/references',f)));
  put('.design-lead/references/korean-rules.md',read(path.join(root,'skills/design-word/references/korean-rules.md')));
+ put('.design-lead/references/report-rules.md',read(path.join(root,'skills/design-report/references/report-rules.md')));
  for(const host of provider==='both'?['claude','codex']:[provider]){
   for(const agent of AGENTS){
    const body=readAgentBody(agent,footer);
@@ -29,6 +30,8 @@ function payload(dir,provider){const files=new Map(),put=(p,v)=>files.set(p,Buff
   for(const f of ['workflow.md','patterns.md','writing.md','design-md.md'])put(skillRoot+'/references/'+f,read(path.join(root,'skills/design-lead/references',f)));
   const wordRoot=host==='claude'?'.claude/skills/design-word':'.agents/skills/design-word';
   for(const f of ['SKILL.md','agents/openai.yaml','references/korean-rules.md'])put(wordRoot+'/'+f,read(path.join(root,'skills/design-word',f)));
+  const reportRoot=host==='claude'?'.claude/skills/design-report':'.agents/skills/design-report';
+  for(const f of ['SKILL.md','agents/openai.yaml','references/report-rules.md'])put(reportRoot+'/'+f,read(path.join(root,'skills/design-report',f)));
  }
  return files;
 }

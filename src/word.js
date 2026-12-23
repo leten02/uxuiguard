@@ -178,6 +178,12 @@ const RULES = [
   label: '개발자 구현 말투·구어 축약',
   regex: /(?:코드로\s*(?:셉니다|세어요|세고|계산합니다)|보내\s*주신\s*거(?=[.,!?\s]|$))/g,
   suggestion: '사용자 화면에서는 내부 구현 말투나 구어 축약 대신 자연스러운 서비스 표현(자동으로 집계합니다, 보내 주신 내용)을 쓰세요.'
+ },
+ {
+  category: 'bureaucratic',
+  label: '보고서 관료체·공문서 군더더기',
+  regex: /(?:(?:할|될)\s*예정에\s*있(?:음|습니다|어요|다)|(?:검토|진행|협의|확인|준비)\s*중에\s*있(?:음|습니다|어요|다)|(?:으로|로)\s*사료(?:됨|됩니다|된다)|에\s*기인(?:함|합니다|한다)|(?<![가-힣])(?:금일|명일|익일|유첨)(?=[,\s]|$))/g,
+  suggestion: '딱딱한 관료체 표현입니다. "~할 예정", "검토 중", "~로 판단됨", "~때문", "오늘/내일/첨부"처럼 간결하게 쓰세요.'
  }
 ];
 
@@ -218,7 +224,7 @@ export function classifyRegister(sentence) {
  if (/(?:한다|된다|이다|있다|없다|였다|었다|았다|겠다|는다|ㄴ다|다)$/.test(core)) {
   return '한다체';
  }
- if (/(?:함|음|됨|완료|적용|제공|지원|확인|처리|생성|삭제|수정|유지|반영|금지|권장)$/.test(core)) {
+ if (/(?:함|음|됨|임|완료|적용|제공|지원|확인|처리|생성|삭제|수정|유지|반영|금지|권장|예정|확정|보류|요청|진행\s*중|검토\s*중|협의\s*중|준비\s*중)$/.test(core)) {
   return '개조식';
  }
  return 'other';
@@ -321,6 +327,16 @@ export function checkKoreanText(text) {
 
  const politeMix = registerCounts['해요체'] > 0 && registerCounts['합쇼체'] > 0;
  const formalPlainMix = registerCounts['한다체'] > 0 && (registerCounts['해요체'] > 0 || registerCounts['합쇼체'] > 0);
+ // Detect bullet list mixing 개조식 and full-sentence endings (합쇼체/해요체/한다체)
+ const bulletLines = input.split(/\r?\n/).map(l => l.trim()).filter(l => /^(?:[-*•]|\d+[.)])\s+/.test(l));
+ const bulletRegs = { 개조식: 0, 문장형: 0 };
+ for (const bl of bulletLines) {
+  const cleanLine = bl.replace(/^(?:[-*•]|\d+[.)])\s+/, '');
+  const r = classifyRegister(cleanLine);
+  if (r === '개조식') bulletRegs['개조식']++;
+  else if (r === '합쇼체' || r === '해요체' || r === '한다체') bulletRegs['문장형']++;
+ }
+ const bulletMix = bulletRegs['개조식'] > 0 && bulletRegs['문장형'] > 0;
  if (politeMix || formalPlainMix) {
   const used = ranked.map(([k, v]) => `${k}(${v})`).join(', ');
   issues.push({
@@ -329,6 +345,14 @@ export function checkKoreanText(text) {
    match: used,
    line: 1,
    suggestion: `한 글 안에서 종결체가 섞여 있습니다(${used}). 의도된 구분이 아니면 주 종결체(${dominantRegister})로 통일하세요.`
+  });
+ } else if (bulletMix) {
+  issues.push({
+   category: 'register-mix',
+   label: '보고서 목록 종결 꼴 혼용(개조식/문장형)',
+   match: `개조식(${bulletRegs['개조식']}), 문장형(${bulletRegs['문장형']})`,
+   line: 1,
+   suggestion: '같은 목록 안에서 개조식(~완료/~함)과 문장형(~했습니다)이 섞여 있습니다. 한 가지 끝맺음으로 통일하세요.'
   });
  }
 
@@ -345,6 +369,7 @@ export function checkKoreanText(text) {
   'particle-spacing': 5,
   'redundancy': 5,
   'dev-jargon-ui': 6,
+  'bureaucratic': 6,
   'long-sentence': 6,
   'comma-overload': 6,
   'register-mix': 14

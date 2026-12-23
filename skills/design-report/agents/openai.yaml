@@ -1,0 +1,4 @@
+interface:
+  display_name: "Design Report"
+  short_description: "업무 보고서·주간보고·품의서·회의록을 두괄식과 통일된 개조식으로 정리"
+  default_prompt: "$design-report로 아래 내용을 두괄식 업무 보고서로 정리해 줘. 원문에 없는 사실이나 수치는 추가하지 마."

@@ -35,3 +35,9 @@ with zipfile.ZipFile(out / 'design-word-skill.zip', 'w', zipfile.ZIP_DEFLATED) a
         if f.is_file():
             z.write(f, 'design-word/' + str(f.relative_to(root / 'skills/design-word')))
 print(out / 'design-word-skill.zip')
+
+with zipfile.ZipFile(out / 'design-report-skill.zip', 'w', zipfile.ZIP_DEFLATED) as z:
+    for f in sorted((root / 'skills/design-report').rglob('*')):
+        if f.is_file():
+            z.write(f, 'design-report/' + str(f.relative_to(root / 'skills/design-report')))
+print(out / 'design-report-skill.zip')

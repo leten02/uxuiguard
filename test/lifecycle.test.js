@@ -12,16 +12,19 @@ test('global context and invalid input',()=>{assert.equal(context({scope:'global
 
 test('global lifecycle executes in an isolated home and routes all hosts',()=>{const home=temp(),o={scope:'global'};manage('init',o,home);assert.ok(fs.existsSync(path.join(home,'.codex/agents/design-lead.toml')));assert.ok(fs.existsSync(path.join(home,'.agents/skills/design-lead/SKILL.md')));assert.ok(fs.existsSync(path.join(home,'.claude/agents/design-lead.md')));assert.equal(status(o,home).installed,true);manage('update',o,home);manage('uninstall',o,home);assert.equal(status(o,home).installed,false)});
 
-test('both skills install together and follow provider selection',()=>{
+test('all three skills install together and follow provider selection',()=>{
  const target=temp();manage('init',{target,provider:'both'});
- for(const host of ['.claude','.agents'])for(const skill of ['design-lead','design-word']){
+ for(const host of ['.claude','.agents'])for(const skill of ['design-lead','design-word','design-report']){
   assert.ok(fs.existsSync(path.join(target,host,'skills',skill,'SKILL.md')));
  }
  manage('update',{target,provider:'codex'});
  assert.equal(fs.existsSync(path.join(target,'.claude/skills/design-word/SKILL.md')),false);
+ assert.equal(fs.existsSync(path.join(target,'.claude/skills/design-report/SKILL.md')),false);
  assert.ok(fs.existsSync(path.join(target,'.agents/skills/design-word/SKILL.md')));
+ assert.ok(fs.existsSync(path.join(target,'.agents/skills/design-report/SKILL.md')));
  manage('uninstall',{target});
  assert.equal(fs.existsSync(path.join(target,'.agents/skills/design-word/SKILL.md')),false);
+ assert.equal(fs.existsSync(path.join(target,'.agents/skills/design-report/SKILL.md')),false);
 });
 test('user changes to writing skill are preserved during update and removal',()=>{
  const target=temp();manage('init',{target});
@@ -45,10 +48,13 @@ test('all 5 role-split subagents and design-md reference install with Codex sand
  assert.match(fs.readFileSync(path.join(target,'.codex/agents/ui-fixer.toml'),'utf8'),/sandbox_mode = "workspace-write"/);
  assert.ok(fs.existsSync(path.join(target,'.design-lead/references/design-md.md')));
  assert.ok(fs.existsSync(path.join(target,'.design-lead/references/korean-rules.md')));
+ assert.ok(fs.existsSync(path.join(target,'.design-lead/references/report-rules.md')));
  assert.ok(fs.existsSync(path.join(target,'.claude/skills/design-lead/references/design-md.md')));
  assert.ok(fs.existsSync(path.join(target,'.agents/skills/design-lead/references/design-md.md')));
  assert.ok(fs.existsSync(path.join(target,'.claude/skills/design-word/references/korean-rules.md')));
  assert.ok(fs.existsSync(path.join(target,'.agents/skills/design-word/references/korean-rules.md')));
+ assert.ok(fs.existsSync(path.join(target,'.claude/skills/design-report/references/report-rules.md')));
+ assert.ok(fs.existsSync(path.join(target,'.agents/skills/design-report/references/report-rules.md')));
  manage('uninstall',{target});
  for(const id of ids){
   assert.equal(fs.existsSync(path.join(target,'.claude/agents',id+'.md')),false);
